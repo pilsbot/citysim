@@ -29,6 +29,12 @@
 // camera's image and decode what they write into it, so that the threshold
 // and the weights act on the same values as in Classic. The pass's own small
 // textures are not sRGB and hold encoded values, as Classic's did.
+//
+// That holds for mono (L8) cameras too: ign-rendering 6 renders every plain
+// camera into an sRGB colour texture (Ogre2RenderTarget::BuildTargetImpl,
+// PFG_RGBA8_UNORM_SRGB whatever the image format) and only makes the L8
+// image when it copies the texture to memory, decoding it to linear. So a
+// mono image is darker than the RGB one, its halo as much as the rest.
 
 #ifndef CITYSIM_BLOOMSHADERS_HH_
 #define CITYSIM_BLOOMSHADERS_HH_

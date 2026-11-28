@@ -70,7 +70,7 @@ public:
 
 private:
   BloomWeights weights;
-  /// \brief This pass's copy of the blend material, which holds its weights.
+  /// \brief The blend material of these weights, which holds them.
   Ogre::Material * combineMaterial{nullptr};
 };
 

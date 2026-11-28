@@ -91,6 +91,9 @@ things differ from Classic: ogre2 cameras render into sRGB textures, so the
 programs convert to and from the sRGB-encoded values that Classic's threshold
 and weights act on; and the bright pass samples the image bilinearly
 (Classic: unfiltered), so that small bright spots do not flicker.
+Mono (L8) cameras get the same bloom as RGB ones, but their images are
+darker: ign-rendering 6 renders every camera in sRGB colour and makes the
+L8 image by decoding it to linear, the halo included.
 
 Two Fortress details that the system handles, for whoever touches it:
 

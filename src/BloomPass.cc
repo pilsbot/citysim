@@ -35,6 +35,7 @@
 #include <OgreVector2.h>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -175,6 +176,8 @@ BloomPass::BloomPass(const BloomWeights & _weights)
 {
 }
 
+// Nothing to remove: the node and the material are shared, see
+// CreateRenderPass.
 BloomPass::~BloomPass() = default;
 
 void BloomPass::PreRender()
@@ -196,12 +199,28 @@ void BloomPass::CreateRenderPass()
   if (!this->ogreCompositorNodeDefName.empty()) {
     return;
   }
-  static unsigned int count = 0;
-  const std::string id = std::to_string(count++);
+  // One node and one blend material for each pair of weights, shared by all
+  // cameras with these weights: OGRE instantiates a node per camera, with
+  // textures of that camera's size. A camera that is destroyed and created
+  // again (a robot respawn) creates nothing new, and its pass leaves nothing
+  // behind. Only called in the render thread.
+  static std::map<std::pair<double, double>, std::string> ids;
+  const std::string & id = ids.try_emplace(
+    std::pair{this->weights.originalImage, this->weights.blur},
+    std::to_string(ids.size())).first->second;
+  const std::string nodeName = "CitysimBloom_" + id;
+  const std::string combineName = std::string(kCombineMaterial) + "_" + id;
+  Ogre::CompositorManager2 * compositors = Ogre::Root::getSingleton().getCompositorManager2();
+  if (compositors->hasNodeDefinition(nodeName)) {
+    this->combineMaterial =
+      Ogre::MaterialManager::getSingleton().getByName(combineName, Group()).get();
+    this->ogreCompositorNodeDefName = nodeName;
+    return;
+  }
 
   CreateSharedMaterials();
   Ogre::MaterialPtr combine = Ogre::MaterialManager::getSingleton().getByName(
-    kCombineMaterial, Group())->clone(std::string(kCombineMaterial) + "_" + id);
+    kCombineMaterial, Group())->clone(combineName);
   this->combineMaterial = combine.get();
 
   // The node, as an OGRE-Next compositor script:
@@ -220,8 +239,6 @@ void BloomPass::CreateRenderPass()
   //     out 0 rt_output  // to the next pass
   //     out 1 rt_input   // reused by the next pass for its result
   //   }
-  const std::string nodeName = "CitysimBloom_" + id;
-  Ogre::CompositorManager2 * compositors = Ogre::Root::getSingleton().getCompositorManager2();
   Ogre::CompositorNodeDef * node = compositors->addNodeDefinition(nodeName);
   node->addTextureSourceName("rt_input", 0, Ogre::TextureDefinitionBase::TEXTURE_INPUT);
   node->addTextureSourceName("rt_output", 1, Ogre::TextureDefinitionBase::TEXTURE_INPUT);
