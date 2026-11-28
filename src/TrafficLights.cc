@@ -69,7 +69,8 @@
 
 namespace citysim
 {
-namespace gz = ignition::gazebo;
+// Not `gz`: from Garden on, that is the top-level namespace (gz::sim, gz::msgs).
+namespace ign_gazebo = ignition::gazebo;
 
 /// \brief A stop light post's lights and their colours.
 const std::array<const char *, 2> kLights{"right_light", "center_light"};
@@ -86,14 +87,14 @@ int canonicalKey(int _key)
 }
 
 class TrafficLights
-  : public gz::System,
-  public gz::ISystemConfigure,
-  public gz::ISystemPreUpdate
+  : public ign_gazebo::System,
+  public ign_gazebo::ISystemConfigure,
+  public ign_gazebo::ISystemPreUpdate
 {
 public:
   void Configure(
-    const gz::Entity & _entity, const std::shared_ptr<const sdf::Element> & _sdf,
-    gz::EntityComponentManager &, gz::EventManager &) override
+    const ign_gazebo::Entity & _entity, const std::shared_ptr<const sdf::Element> & _sdf,
+    ign_gazebo::EntityComponentManager &, ign_gazebo::EventManager &) override
   {
     this->world = _entity;
     auto sdf = _sdf->Clone();
@@ -120,7 +121,7 @@ public:
            << topic << "]\n";
   }
 
-  void PreUpdate(const gz::UpdateInfo &, gz::EntityComponentManager & _ecm) override
+  void PreUpdate(const ign_gazebo::UpdateInfo &, ign_gazebo::EntityComponentManager & _ecm) override
   {
     // The world's models exist from the first update on.
     if (!this->resolved) {
@@ -164,7 +165,7 @@ private:
   }
 
   /// \brief Find the light visuals of every model that a key names.
-  void Resolve(const gz::EntityComponentManager & _ecm)
+  void Resolve(const ign_gazebo::EntityComponentManager & _ecm)
   {
     for (const auto & key : this->keys) {
       if (this->lights.count(key.model)) {
@@ -175,8 +176,8 @@ private:
       for (const auto & [color, _] : kColors) {
         for (const auto * light : kLights) {
           const auto name = key.model + "::" + light + "::link::" + color;
-          for (const auto entity : gz::entitiesFromScopedName(name, _ecm, this->world)) {
-            if (_ecm.Component<gz::components::Visual>(entity)) {
+          for (const auto entity : ign_gazebo::entitiesFromScopedName(name, _ecm, this->world)) {
+            if (_ecm.Component<ign_gazebo::components::Visual>(entity)) {
               colors[color].push_back(entity);
               ++found;
             }
@@ -194,7 +195,7 @@ private:
 
   /// \brief Set a light visual's colour: lit (`_shown` is its colour) or dark.
   static void SetColor(
-    gz::EntityComponentManager & _ecm, gz::Entity _visual,
+    ign_gazebo::EntityComponentManager & _ecm, ign_gazebo::Entity _visual,
     const ignition::math::Color & _shown, const ignition::math::Color & _lightColor)
   {
     ignition::msgs::Visual msg;
@@ -206,20 +207,21 @@ private:
     // As in the stop light model.
     ignition::msgs::Set(material->mutable_specular(), _lightColor);
 
-    auto * cmd = _ecm.Component<gz::components::VisualCmd>(_visual);
+    auto * cmd = _ecm.Component<ign_gazebo::components::VisualCmd>(_visual);
     if (!cmd) {
-      _ecm.CreateComponent(_visual, gz::components::VisualCmd(msg));
+      _ecm.CreateComponent(_visual, ign_gazebo::components::VisualCmd(msg));
     } else {
       cmd->Data() = msg;
       _ecm.SetChanged(
-        _visual, gz::components::VisualCmd::typeId, gz::ComponentState::OneTimeChange);
+        _visual, ign_gazebo::components::VisualCmd::typeId,
+        ign_gazebo::ComponentState::OneTimeChange);
     }
   }
 
-  gz::Entity world{gz::kNullEntity};
+  ign_gazebo::Entity world{ign_gazebo::kNullEntity};
   std::vector<Key> keys;
   /// \brief Per model a key names: per colour, its light visuals.
-  std::map<std::string, std::map<std::string, std::vector<gz::Entity>>> lights;
+  std::map<std::string, std::map<std::string, std::vector<ign_gazebo::Entity>>> lights;
   bool resolved{false};
 
   /// \brief Keys pressed since the last update, from the transport thread.
