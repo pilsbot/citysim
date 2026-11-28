@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- The Fuel model's collision mesh has a degenerate submesh (a 2-vertex
+     line, no normals): DART drops it and then crashes in its ODE collision
+     detector (OdeMesh::fillArrays, segfault at load). Visual from Fuel,
+     collision a primitive of the mesh's size (r 11 in, h 34 in). -->
+<sdf version="1.9">
+  <model name="drc_practice_blue_cylinder">
+    <static>true</static>
+    <link name="link">
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/DRC Practice: Blue cylinder/3/files/meshes/cylinder.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="collision">
+        <pose>0 0 0.4318 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.2794</radius>
+            <length>0.8636</length>
+          </cylinder>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>
