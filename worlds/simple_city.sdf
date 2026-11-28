@@ -12909,53 +12909,137 @@
         </trajectory>
       </script>
     </actor>
+    <!-- The moving cars: Classic citysim's car actors, as static models that
+         citysim::WaypointMover moves along the actors' trajectories (world
+         poses of the model, so with the car's quarter turn), from one end of
+         the road to the other and again from the start. -->
     <include>
       <name>car_622</name>
       <pose>-43.15 -90.0 5.01 0 0 1.5707963267948966</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>-43.15 -90.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+        <waypoint>
+          <time>47</time>
+          <pose>-43.15 100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_624</name>
       <pose>-46.85 100.0 5.01 0 0 4.71238898038469</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>-46.85 100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+        <waypoint>
+          <time>41</time>
+          <pose>-46.85 -90.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_626</name>
       <pose>-15.0 -100.0 5.01 0 0 1.5707963267948966</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>-15.0 -100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+        <waypoint>
+          <time>32</time>
+          <pose>-15.0 100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_628</name>
       <pose>45.0 100.0 5.01 0 0 4.71238898038469</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>45.0 100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+        <waypoint>
+          <time>23</time>
+          <pose>45.0 -100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_630</name>
       <pose>108.15 100.0 5.01 0 0 4.71238898038469</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>108.15 100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+        <waypoint>
+          <time>46</time>
+          <pose>108.15 -100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_632</name>
       <pose>111.85 100.0 5.01 0 0 4.71238898038469</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>111.85 100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+        <waypoint>
+          <time>30</time>
+          <pose>111.85 -100.0 5.01 0 0 4.71238898038469</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_634</name>
       <pose>118.15 -100.0 5.01 0 0 1.5707963267948966</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>118.15 -100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+        <waypoint>
+          <time>31</time>
+          <pose>118.15 100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+      </plugin>
     </include>
     <include>
       <name>car_636</name>
       <pose>121.85 -100.0 5.01 0 0 1.5707963267948966</pose>
       <static>true</static>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
+      <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+        <waypoint>
+          <time>0</time>
+          <pose>121.85 -100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+        <waypoint>
+          <time>34</time>
+          <pose>121.85 100.0 5.01 0 0 1.5707963267948966</pose>
+        </waypoint>
+      </plugin>
     </include>
     <model name="road_y_1">
       <static>true</static>
