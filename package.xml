@@ -11,7 +11,7 @@
   <buildtool_depend>python3</buildtool_depend>
   <build_depend>python3-pil</build_depend>
 
-  <!-- What src/TrafficLights.cc includes and links. -->
+  <!-- What the systems and GUI plugins in src/ include and link. -->
   <depend>ignition-common4</depend>
   <depend>ignition-gazebo6</depend>
   <depend>ignition-math6</depend>
@@ -19,6 +19,13 @@
   <depend>ignition-plugin</depend>
   <depend>ignition-transport11</depend>
   <depend>sdformat12</depend>
+  <!-- Bloom: ign-rendering's ogre2 library (it brings OGRE-Next, whose headers
+       the pass uses; found with pkg-config) and the GUI plugin's ign-gui and Qt. -->
+  <buildtool_depend>pkg-config</buildtool_depend>
+  <depend>ignition-rendering6</depend>
+  <depend>ignition-gui6</depend>
+  <build_depend>qtbase5-dev</build_depend>
+  <build_depend>qtdeclarative5-dev</build_depend>
 
   <test_depend>ament_cmake_flake8</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
