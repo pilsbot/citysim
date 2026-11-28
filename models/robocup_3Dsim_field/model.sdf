@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<!-- The Fuel model RoboCup 3D Simulation Field collides as a <plane>, which
+     DART makes infinite whatever its <size>: in the city it lifted the
+     whole ground to the field's height, 6 cm above the streets. Here the
+     field collides as a 30 m x 20 m slab with the same top, 1 cm above the
+     model's origin. Its visuals are coloured by an OGRE material script,
+     which ogre2 does not render: the grass texture from Fuel is a PBR albedo
+     map and the border its plain colour. The white field lines, an
+     alpha-blended second pass of that script, are left out. -->
+<sdf version="1.9">
+  <model name="robocup_3Dsim_field">
+    <static>true</static>
+    <link name="field">
+      <pose>0 0 0.01 0 0 0</pose>
+      <collision name="collision">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <geometry>
+          <box><size>30 20 0.1</size></box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>100</mu>
+              <mu2>50</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="carpet">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <plane>
+            <normal>0 0 1</normal>
+            <size>30 20</size>
+          </plane>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/RoboCup 3D Simulation Field/3/files/materials/textures/field.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.9</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="base1">
+        <pose>0 11 0.0005 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <box><size>34 2 0.001</size></box>
+        </geometry>
+        <material>
+          <ambient>0.2578 0.4023 0.1836 1</ambient>
+          <diffuse>0.2578 0.4023 0.1836 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="base2">
+        <pose>0 -11 0.0005 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <box><size>34 2 0.001</size></box>
+        </geometry>
+        <material>
+          <ambient>0.2578 0.4023 0.1836 1</ambient>
+          <diffuse>0.2578 0.4023 0.1836 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="base3">
+        <pose>16 0 0.0005 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <box><size>2 20 0.001</size></box>
+        </geometry>
+        <material>
+          <ambient>0.2578 0.4023 0.1836 1</ambient>
+          <diffuse>0.2578 0.4023 0.1836 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="base4">
+        <pose>-16 0 0.0005 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <box><size>2 20 0.001</size></box>
+        </geometry>
+        <material>
+          <ambient>0.2578 0.4023 0.1836 1</ambient>
+          <diffuse>0.2578 0.4023 0.1836 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

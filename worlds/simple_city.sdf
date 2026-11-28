@@ -5397,8 +5397,7 @@
       0
       1.57
       </pose>
-      <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/RoboCup 3D Simulation Field</uri>
+      <uri>model://robocup_3Dsim_field</uri>
     </include>
     <include>
       <name>bus_91</name>

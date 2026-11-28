@@ -52,9 +52,9 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
 - **Materials:** ogre2 ignores OGRE material scripts. Sidewalks and roads have
   plain colours, the asphalt planes a PBR texture from Fuel, the ocean a plain
   blue. Fuel models that colour their mesh with a script (houses 1–3, fast
-  food, gas station, dumpster, stop sign) rendered black and come through
-  wrapper models in `models/` that use the same Fuel mesh with its texture as
-  a PBR albedo map.
+  food, gas station, dumpster, stop sign, RoboCup field) rendered black and
+  come through wrapper models in `models/` that use the same Fuel mesh with
+  its texture as a PBR albedo map.
 - **Terrain:** the heightmap visual rendered black in sensor cameras; it is a
   mesh of the same heightmap now (`tools/heightmap_to_mesh.py`, generated at
   build time). The collision is the plane at street level, as before.
@@ -64,7 +64,9 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   `stop_light` and the jersey barriers and blue cylinder are `model://`
   dependencies of other Fuel models, which the Fuel client does not
   download; the power plant's collision mesh crashes DART (visual only); the
-  jersey barriers' and the blue cylinder's own mesh URIs do not resolve.
+  jersey barriers' and the blue cylinder's own mesh URIs do not resolve; the
+  RoboCup field collides as a `<plane>`, which DART makes infinite: it lifted
+  the whole city's ground 6 cm above the streets (now a 30 m x 20 m slab).
   Fortress logs `Unable to find file with URI [... DRC Practice:// ...]` once
   for each of these three meshes; they load and render.
 - **Actors:** waypoints are world poses with the skin's hip height (Fortress
@@ -97,7 +99,8 @@ names first; the wheels of a few cars stay untextured.
   scenery, actors).
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
-  publishes, every model is in the running world and the log has no SDF
+  publishes, every model is in the running world, a box dropped at the
+  robot's spawn point rests on the street (5.01 m), and the log has no SDF
   error or unresolved model or mesh. Fortress exits 0 on SDF errors, and some
   failures only show once a camera renders, so the exit code is not enough.
   Two render checks: the terrain is lit, and every model of this package
