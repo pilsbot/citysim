@@ -54,14 +54,34 @@ def test_full_city_sun_casts_no_shadows():
     assert sun.find('cast_shadows').text.strip() == 'false'
 
 
+# The plugins of Fortress's default GUI config, ignition-gazebo6's
+# gui/gui.config: the 3D view, its toolbar (shapes, lights, transform,
+# screenshot, copy/paste), world control and stats, inspector and entity tree.
+FORTRESS_GUI_DEFAULTS = {
+    'MinimalScene', 'EntityContextMenuPlugin', 'GzSceneManager', 'InteractiveViewControl',
+    'CameraTracking', 'MarkerManager', 'SelectEntities', 'Spawn', 'VisualizationCapabilities',
+    'WorldControl', 'WorldStats', 'Shapes', 'Lights', 'TransformControl', 'Screenshot',
+    'CopyPaste', 'ComponentInspector', 'EntityTree'}
+FORTRESS_GUI_CONFIG = Path('/usr/share/ignition/ignition-gazebo6/gui/gui.config')
+
+
 @pytest.mark.parametrize('name', WORLDS)
-def test_gui_has_key_publisher_and_a_3d_view(name):
-    # A world's <gui> replaces Fortress's default GUI config, so it brings
-    # the 3D view along with the KeyPublisher (keyboard to /keyboard/keypress).
+def test_gui_is_fortress_default_plus_key_publisher(name):
+    # A world's <gui> replaces Fortress's default GUI config, so it lists the
+    # defaults along with the KeyPublisher (keyboard to /keyboard/keypress).
     gui = world_of(name).find('gui')
     assert gui is not None
-    plugins = {p.get('filename') for p in gui.findall('plugin')}
-    assert {'KeyPublisher', 'MinimalScene', 'GzSceneManager', 'WorldControl'} <= plugins
+    plugins = [p.get('filename') for p in gui.findall('plugin')]
+    assert len(plugins) == len(set(plugins))
+    assert sorted(set(plugins) ^ (FORTRESS_GUI_DEFAULTS | {'KeyPublisher'})) == []
+
+
+@pytest.mark.skipif(not FORTRESS_GUI_CONFIG.is_file(),
+                    reason=f'{FORTRESS_GUI_CONFIG} is not installed')
+def test_fortress_gui_defaults_are_those_of_the_installed_fortress():
+    installed = set(re.findall(r'<plugin\s+filename="([^"]+)"',
+                               FORTRESS_GUI_CONFIG.read_text()))
+    assert installed == FORTRESS_GUI_DEFAULTS
 
 
 @pytest.mark.parametrize('name', WORLDS)
@@ -79,6 +99,19 @@ def test_no_classic_elements(path):
     assert root.find('.//material/script') is None
     assert root.find('.//actor/include') is None
     assert root.find('.//sky/clouds') is None
+
+
+def test_no_ogre_material_scripts_are_installed():
+    # ogre2 reads no OGRE material scripts or shader programs, and no SDF of
+    # the package refers to one any more.
+    leftovers = sorted(p.relative_to(PKG).as_posix() for p in MODELS.rglob('*')
+                       if p.suffix in {'.material', '.program', '.vert', '.frag', '.glsl'})
+    assert leftovers == []
+
+
+@pytest.mark.parametrize('path', sdf_files(), ids=lambda p: p.relative_to(PKG).as_posix())
+def test_no_spike_markers(path):
+    assert 'SPIKE' not in path.read_text()
 
 
 @pytest.mark.parametrize('path', sdf_files(), ids=lambda p: p.relative_to(PKG).as_posix())

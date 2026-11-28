@@ -52,6 +52,12 @@ MIN_SIM_TIME = 2.0          # [s] the stats must reach
 MIN_IMAGES = 5
 CAMERA_TOPIC = 'citysim_test/camera'
 CAMERA_SIZE = (64, 48)
+# A box dropped on the street at the robot's spawn point (sim.launch.py
+# x:=-35 y:=-1.8 z:=5.03) must come to rest on the street, 5.01 m up.
+PROBE = 'citysim_test_probe'
+PROBE_POSE = '-35 -1.8 5.2 0 0 0'
+PROBE_HEIGHT = 0.1
+STREET_LEVEL = 5.01
 
 # A broken world: SDF errors (sdformat), an include or a mesh that does not
 # resolve, a failed Fuel download, a crash.
@@ -140,6 +146,18 @@ def camera_model(name, pose, fov, far, topic=CAMERA_TOPIC, size=CAMERA_SIZE):
 </model>''')
 
 
+def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
+    """A small dynamic box, as SDF."""
+    return ET.fromstring(f'''
+<model name="{name}">
+  <pose>{pose}</pose>
+  <link name="link">
+    <inertial><mass>10</mass><inertia><ixx>0.2</ixx><iyy>0.2</iyy><izz>0.3</izz></inertia></inertial>
+    <collision name="collision"><geometry><box><size>0.4 0.4 {height}</size></box></geometry></collision>
+  </link>
+</model>''')
+
+
 def empty_world(name):
     """An SDF world with citysim's systems, physics, scene and sun, and nothing in it."""
     city = ET.parse(WORLDS['citysim']).getroot().find('world')
@@ -167,7 +185,7 @@ class Run:
     """One headless `ign gazebo` run, with subscribers on its stats and cameras."""
 
     def __init__(self, world_sdf, world_name, tmp, timeout, on_running=None,
-                 cameras=(CAMERA_TOPIC,)):
+                 cameras=(CAMERA_TOPIC,), poses=False):
         self.env = dict(os.environ)
         partition = f'citysim_test_{os.getpid()}_{world_name}'
         self.env['IGN_PARTITION'] = self.env['GZ_PARTITION'] = partition
@@ -177,12 +195,15 @@ class Run:
         self.log_path = self.tmp / 'server.log'
         self.stats_path = self.tmp / 'stats.txt'
         self.images_paths = {t: self.tmp / f'images_{i}.txt' for i, t in enumerate(cameras)}
+        self.poses_path = self.tmp / 'dynamic_poses.txt'
         self.models = None
         # Fortress renders a camera only while someone subscribes to it.
         subs = [self.start(['ign', 'topic', '-e', '-t', f'/world/{world_name}/stats'],
                            self.stats_path)] + [
             self.start(['ign', 'topic', '-e', '-t', f'/{t}'], path)
-            for t, path in self.images_paths.items()]
+            for t, path in self.images_paths.items()] + [
+            self.start(['ign', 'topic', '-e', '-t', f'/world/{world_name}/dynamic_pose/info'],
+                       self.poses_path) for _ in range(poses)]
         server = self.start(['ign', 'gazebo', '-s', '-r', '--headless-rendering', '-v', '3',
                              '--iterations', str(ITERATIONS), str(world_sdf)], self.log_path)
         deadline = time.monotonic() + timeout
@@ -227,6 +248,14 @@ class Run:
                     r'width: (\d+)\s*height: (\d+)\s*(?:\w+: \S+\s*)*?data: "((?:[^"\\]|\\.)*)"',
                     text)]
 
+    def last_position(self, model):
+        """A dynamic model's last (x, y, z) on the world's dynamic_pose/info, or None."""
+        found = re.findall(
+            r'name: "' + re.escape(model) + r'"\s*id: \d+\s*position \{\s*'
+            r'(?:x: (\S+)\s*)?(?:y: (\S+)\s*)?(?:z: (\S+)\s*)?\}',
+            self.poses_path.read_text(errors='replace'))
+        return tuple(float(v or 0) for v in found[-1]) if found else None
+
     def log_errors(self):
         return [line for line in self.log.splitlines()
                 if any(re.search(p, line) for p in LOG_ERRORS)
@@ -262,6 +291,24 @@ def expected_models(world):
         {e.get('name') for e in world.findall('model')}
 
 
+def test_missing_fuel_models_include_those_of_cached_fuel_models(tmp_path, monkeypatch):
+    # Fuel models include this package's models: Stop Light Post includes
+    # model://stop_light, the wrapper of Fuel's Stop light. With the post in
+    # the cache and the light not, the light is missing (the tests skip
+    # offline rather than fail on its download).
+    cache = tmp_path / 'fuel'
+    post = cache / FUEL_HOST / 'openrobotics' / 'models' / 'stop light post' / '3'
+    post.mkdir(parents=True)
+    (post / 'model.sdf').write_text(
+        '<sdf version="1.6"><model name="post"><include><uri>model://stop_light</uri>'
+        '</include></model></sdf>')
+    world = tmp_path / 'world.sdf'
+    world.write_text(f'<sdf version="1.8"><world name="w"><include>'
+                     f'<uri>{FUEL_MODELS}Stop Light Post</uri></include></world></sdf>')
+    monkeypatch.setenv('IGN_FUEL_CACHE_PATH', str(cache))
+    assert uncached_fuel_models(world) == ['Stop light']
+
+
 @pytest.mark.parametrize('name', WORLDS)
 def test_world_loads_and_runs_with_a_camera(name, tmp_path):
     missing = uncached_fuel_models(WORLDS[name])
@@ -276,15 +323,23 @@ def test_world_loads_and_runs_with_a_camera(name, tmp_path):
     expected = expected_models(world)
     # On the road at the robot's spawn point, looking along it.
     world.append(camera_model('citysim_test_camera', '-45 -1.8 6.5 0 0.1 0', 1.4, 300))
+    world.append(probe_model())
     world_sdf = tmp_path / 'world.sdf'
     tree.write(world_sdf)
 
     run = Run(world_sdf, name, tmp_path, timeout=900 if missing else 400,
-              on_running=list_models)
+              on_running=list_models, poses=True)
     run.check_ran()
     assert run.log_errors() == []
     assert run.models, 'the model list was not taken while the sim ran'
     assert sorted(expected - run.models) == []
+    # The street carries the robot: no other collision above it. A collision
+    # <plane> is infinite in DART, whatever its <size>, so one in any model of
+    # the world lifts the ground everywhere.
+    position = run.last_position(PROBE)
+    assert position is not None, f'no pose of {PROBE} on dynamic_pose/info'
+    assert position[2] - PROBE_HEIGHT / 2 == pytest.approx(STREET_LEVEL, abs=0.01), \
+        f'{PROBE} came to rest at {position} on the street at the spawn point'
 
 
 def test_terrain_renders_lit(tmp_path):
@@ -329,6 +384,7 @@ VIEWS = {
     'fast_food': (40, 4.0),
     'gas_station': (40, 4.0),
     'powerplant': (120, 15.0),
+    'robocup_3Dsim_field': (30, 5.0),
 }
 # Traffic lights are black: they only have to render.
 BLACK_BY_DESIGN = {'stop_light'}
