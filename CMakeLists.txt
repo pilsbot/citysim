@@ -53,6 +53,10 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_world_load test/test_world_load.py
     ENV ${share} TIMEOUT 3600)
   set_tests_properties(test_world_load PROPERTIES LABELS "gazebo")
+  # Key presses switch the stop lights, seen by cameras (TrafficLights).
+  ament_add_pytest_test(test_traffic_lights test/test_traffic_lights.py
+    ENV ${share} TIMEOUT 900)
+  set_tests_properties(test_traffic_lights PROPERTIES LABELS "gazebo")
 endif()
 
 ament_package()
