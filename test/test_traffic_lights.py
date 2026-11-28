@@ -14,16 +14,15 @@
 # path) and Fuel's Stop Light Post in the cache or a network. Skipped like
 # test_world_load: without `ign`, with PILSBOT_SKIP_GAZEBO_TESTS=1, or with
 # `colcon test --ctest-args -LE gazebo`.
-import os
 import subprocess
 import time
 import xml.etree.ElementTree as ET
 
 import pytest
-from test_world_config import hook_paths, TRAFFIC_LIGHTS
+from test_world_config import TRAFFIC_LIGHTS
 from test_world_load import (camera_model, empty_world, FUEL_HOST, fuel_cache, FUEL_MODELS,
                              fuel_reachable, gazebo_unavailable, MODELS, parse_images, Run,
-                             save_ppm, uncached_fuel_models)
+                             run_env, save_ppm, uncached_fuel_models)
 
 pytestmark = pytest.mark.skipif(gazebo_unavailable() is not None,
                                 reason=str(gazebo_unavailable()))
@@ -95,13 +94,7 @@ class KeyRun:
     """A headless Gazebo run whose cameras are watched while keys are pressed."""
 
     def __init__(self, world_sdf, tmp_path, cameras):
-        self.env = dict(os.environ)
-        self.env['IGN_PARTITION'] = self.env['GZ_PARTITION'] = f'citysim_test_{os.getpid()}_tl'
-        self.env['IGN_GAZEBO_RESOURCE_PATH'] = os.pathsep.join(
-            [str(MODELS)] + [p for p in [os.environ.get('IGN_GAZEBO_RESOURCE_PATH')] if p])
-        self.env['IGN_GAZEBO_SYSTEM_PLUGIN_PATH'] = os.pathsep.join(
-            [str(p) for p in hook_paths('IGN_GAZEBO_SYSTEM_PLUGIN_PATH')] +
-            [p for p in [os.environ.get('IGN_GAZEBO_SYSTEM_PLUGIN_PATH')] if p])
+        self.env = run_env('tl')
         self.tmp = tmp_path
         self.log_path = tmp_path / 'server.log'
         self.images_paths = {post: tmp_path / f'images_{post}.txt' for post in cameras}

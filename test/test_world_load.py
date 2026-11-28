@@ -220,19 +220,29 @@ def save_ppm(image, path):
     path.write_bytes(b'P6 %d %d 255\n' % (width, height) + data)
 
 
+def run_env(name):
+    """The environment of a test's Gazebo processes.
+
+    Its own transport partition, so that parallel runs don't hear each other,
+    and the installed package as the hook sets it up: its models on the
+    resource path, its systems on the system plugin path.
+    """
+    env = dict(os.environ)
+    env['IGN_PARTITION'] = env['GZ_PARTITION'] = f'citysim_test_{os.getpid()}_{name}'
+    for variable, paths in (('IGN_GAZEBO_RESOURCE_PATH', [MODELS]),
+                            ('IGN_GAZEBO_SYSTEM_PLUGIN_PATH',
+                             hook_paths('IGN_GAZEBO_SYSTEM_PLUGIN_PATH'))):
+        env[variable] = os.pathsep.join(
+            [str(p) for p in paths] + [p for p in [os.environ.get(variable)] if p])
+    return env
+
+
 class Run:
     """One headless `ign gazebo` run, with subscribers on its stats and cameras."""
 
     def __init__(self, world_sdf, world_name, tmp, timeout, on_running=None,
                  cameras=(CAMERA_TOPIC,), poses=False):
-        self.env = dict(os.environ)
-        partition = f'citysim_test_{os.getpid()}_{world_name}'
-        self.env['IGN_PARTITION'] = self.env['GZ_PARTITION'] = partition
-        self.env['IGN_GAZEBO_RESOURCE_PATH'] = os.pathsep.join(
-            [str(MODELS)] + [p for p in [os.environ.get('IGN_GAZEBO_RESOURCE_PATH')] if p])
-        self.env['IGN_GAZEBO_SYSTEM_PLUGIN_PATH'] = os.pathsep.join(
-            [str(p) for p in hook_paths('IGN_GAZEBO_SYSTEM_PLUGIN_PATH')] +
-            [p for p in [os.environ.get('IGN_GAZEBO_SYSTEM_PLUGIN_PATH')] if p])
+        self.env = run_env(world_name)
         self.tmp = Path(tmp)
         self.log_path = self.tmp / 'server.log'
         self.stats_path = self.tmp / 'stats.txt'
