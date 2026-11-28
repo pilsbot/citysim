@@ -57,7 +57,8 @@
 //   only: 0.18 instead of 0.27, boxes as costly as the car meshes), at
 //   10 Hz 1.5 % (0.266), and setting the Pose alone costs nothing
 //   measurable. Between these updates the collisions lag up to a period
-//   behind the model (at 10 Hz, 0.6 m at 6 m/s).
+//   behind the model: at 10 Hz, 0.87 m for the full city's fastest car
+//   (car_628, 8.7 m/s).
 // What stands in the model's way is not pushed aside: the model has no
 // velocity, only a new pose, and DART barely separates what it overlaps.
 // Meant for static top-level models; the world needs the Physics system for
@@ -111,11 +112,22 @@ public:
     auto sdf = _sdf->Clone();
     this->loop = sdf->Get<bool>("loop", true).first;
     this->collisionUpdateRate = sdf->Get<double>("collision_update_rate", 10.0).first;
+    // sdformat gives a missing <time> or <pose> its default, 0 s or the
+    // world origin, without a word: a waypoint lacking one is an error.
+    std::string error;
     for (auto elem = sdf->FindElement("waypoint"); elem; elem = elem->GetNextElement("waypoint")) {
+      const auto number = this->waypoints.size() + 1;
+      for (const char * tag : {"time", "pose"}) {
+        if (error.empty() && !elem->HasElement(tag)) {
+          error = "waypoint " + std::to_string(number) + " has no <" + tag + ">";
+        }
+      }
       this->waypoints.push_back(
         {elem->Get<double>("time"), elem->Get<ignition::math::Pose3d>("pose")});
     }
-    auto error = this->CheckWaypoints();
+    if (error.empty()) {
+      error = this->CheckWaypoints();
+    }
     if (error.empty() && !(this->collisionUpdateRate > 0)) {
       error = "<collision_update_rate> must be positive";
     }

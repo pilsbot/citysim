@@ -130,7 +130,8 @@ forces, the car stays static:
   model's pose.
 - Its collisions follow `collision_update_rate` times per second of sim
   time, through the model's `WorldPoseCmd` (as `set_pose` does), which the
-  Physics system applies; in between they lag up to 0.6 m behind a car.
+  Physics system applies; in between they lag up to one period's travel
+  behind a car, at 10 Hz 0.87 m for the fastest (car_628, 8.7 m/s).
   Moving a static model through the Physics system is what costs: at every
   2 ms step, the 8 cars took the full city (server only) from a real-time
   factor of 0.27 to 0.18; at 10 Hz it is 0.266.
@@ -239,4 +240,5 @@ names first; the wheels of a few cars stay untextured.
   turn starts again after its last waypoint, one without loop stops there.
   The collision moves with the car: a box on its roof falls once it leaves,
   a box dropped on it at its last waypoint lands on its roof. Bad waypoints
-  are reported. Skipped like `test_world_load`.
+  (times going back, a waypoint without `<time>` or `<pose>`) are reported
+  and the car stays. Skipped like `test_world_load`.
