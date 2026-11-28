@@ -146,8 +146,8 @@ def fuel_reachable():
         return False
 
 
-def camera_model(name, pose, fov, far, topic=CAMERA_TOPIC, size=CAMERA_SIZE):
-    """A static model with one camera sensor, as SDF."""
+def camera_model(name, pose, fov, far, topic=CAMERA_TOPIC, size=CAMERA_SIZE, fmt='R8G8B8'):
+    """A static model with one camera sensor, as SDF: RGB, or mono with fmt L8."""
     width, height = size
     return ET.fromstring(f'''
 <model name="{name}">
@@ -160,7 +160,7 @@ def camera_model(name, pose, fov, far, topic=CAMERA_TOPIC, size=CAMERA_SIZE):
       <always_on>true</always_on>
       <camera>
         <horizontal_fov>{fov}</horizontal_fov>
-        <image><width>{width}</width><height>{height}</height><format>R8G8B8</format></image>
+        <image><width>{width}</width><height>{height}</height><format>{fmt}</format></image>
         <clip><near>0.1</near><far>{far}</far></clip>
       </camera>
     </sensor>
@@ -200,24 +200,29 @@ def empty_world(name):
 
 
 def grey_levels(image):
+    """Per pixel, the mean of an RGB image's channels, or a mono (L8) image's level."""
     width, height, data = image
+    if len(data) == width * height:
+        return list(data)
     assert len(data) == width * height * 3
     return [sum(data[i:i + 3]) / 3 for i in range(0, len(data), 3)]
 
 
 def parse_images(text):
-    """The complete images in `ign topic -e` output, as (width, height, bytes)."""
+    """The complete RGB (R8G8B8) or mono (L8) images in `ign topic -e` output, as
+    (width, height, bytes)."""
     images = [(int(w), int(h), codecs.escape_decode(d.encode('latin-1'))[0])
               for w, h, d in re.findall(
                   r'width: (\d+)\s*height: (\d+)\s*(?:\w+: \S+\s*)*?data: "((?:[^"\\]|\\.)*)"',
                   text)]
-    return [(w, h, d) for w, h, d in images if len(d) == w * h * 3]
+    return [(w, h, d) for w, h, d in images if len(d) in (w * h, w * h * 3)]
 
 
 def save_ppm(image, path):
     """Keep an image next to the test's logs, for a look when the test fails."""
     width, height, data = image
-    path.write_bytes(b'P6 %d %d 255\n' % (width, height) + data)
+    kind = b'P5' if len(data) == width * height else b'P6'  # mono or RGB
+    path.write_bytes(kind + b' %d %d 255\n' % (width, height) + data)
 
 
 def run_env(name):
