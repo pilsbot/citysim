@@ -178,6 +178,21 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   the whole city's ground 6 cm above the streets (now a 30 m x 20 m slab).
   Fortress logs `Unable to find file with URI [... DRC Practice:// ...]` once
   for each of these three meshes; they load and render.
+- **Physics speed with hundreds of static models:** the trees and poles
+  alone are ~340 of them, and DART checks every collision object on every
+  step. The Fuel pine and oak trees collide with their whole visual mesh,
+  foliage included; the wrapper models `pine_tree` and `oak_tree` have the
+  same visuals and a cylinder around the trunk as collision. Both worlds use
+  Bullet's collision detection instead of DART's default (ODE's). Empty
+  `simple_city`, real-time factor (mean of 3 runs, 8-core desktop):
+
+  | collision detector | Fuel trees | trunk cylinders |
+  |---|---|---|
+  | ode (DART's default) | 0.58 | 0.67 |
+  | bullet | 0.84 | 0.92 |
+
+  With ode, it reaches 0.95 without the trees and 0.98 without the physics
+  system (single runs).
 - **Actors:** waypoints are world poses with the skin's hip height (Fortress
   composes an actor's `<pose>` with its waypoints), no trajectory lasts 0 s
   (stalls the render thread), and the skins carry the walking animation
