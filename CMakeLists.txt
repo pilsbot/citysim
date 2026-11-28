@@ -80,6 +80,9 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_traffic_lights test/test_traffic_lights.py
     ENV ${share} TIMEOUT 900)
   set_tests_properties(test_traffic_lights PROPERTIES LABELS "gazebo")
+  # Bloom on a sensor camera: a halo around a bright box, the rest as it was.
+  ament_add_pytest_test(test_bloom test/test_bloom.py ENV ${share} TIMEOUT 1200)
+  set_tests_properties(test_bloom PROPERTIES LABELS "gazebo")
 endif()
 
 ament_package()
