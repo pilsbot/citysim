@@ -32,6 +32,13 @@
       <key value="115" model="stop_light_post_483" color="red" />
       <key value="115" model="stop_light_post_480" color="green" />
     </plugin>
+    <!-- Bloom on every sensor camera, as Classic citysim's Bloom plugin did:
+         the image plus the blurred bright pass. Remove it (and the GUI's
+         CitysimBloom) for images without bloom. -->
+    <plugin filename="citysim-bloom-system" name="citysim::Bloom">
+      <original_image_weight>1.0</original_image_weight>
+      <blur_weight>0.2</blur_weight>
+    </plugin>
     <physics name="2ms" type="ignored">
       <max_step_size>0.002</max_step_size>
       <real_time_factor>1.0</real_time_factor>
@@ -129,6 +136,18 @@
           <property key="state" type="string">floating</property>
           <property key="showTitleBar" type="bool">false</property>
         </ignition-gui>
+      </plugin>
+      <!-- Bloom on the GUI's camera, with the weights of citysim::Bloom. -->
+      <plugin filename="CitysimBloom" name="Bloom">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+        <original_image_weight>1.0</original_image_weight>
+        <blur_weight>0.2</blur_weight>
       </plugin>
       <plugin filename="WorldControl" name="World control">
         <ignition-gui>

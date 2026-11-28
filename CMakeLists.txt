@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 3.8)
 project(citysim)
 
 # A world package for Gazebo Fortress: worlds, models, media and the worlds'
-# systems. TrafficLights (pilsbot/pilsbot_simulation#8) is the Fortress port
-# of Classic's TrafficLightsGUIPlugin. The Classic Bloom and LensFlare plugins
-# in plugins/ are not built: Bloom's port is #9, LensFlare waits for Harmonic
-# (#10).
+# systems and GUI plugins. TrafficLights (pilsbot/pilsbot_simulation#8) is the
+# Fortress port of Classic's TrafficLightsGUIPlugin, Bloom (#9) of its
+# BloomVisualPlugin. The Classic LensFlare plugin in plugins/ is not built: it
+# waits for Harmonic (#10).
 
 find_package(ament_cmake REQUIRED)
 
@@ -29,6 +29,74 @@ target_link_libraries(citysim-traffic-lights-system
   ignition-transport11::ignition-transport11
   sdformat12::sdformat12)
 install(TARGETS citysim-traffic-lights-system
+  LIBRARY DESTINATION lib/${PROJECT_NAME})
+
+# Bloom: an ogre2 render pass (src/BloomPass.cc), linked into the system for
+# the sensor cameras and into the GUI plugin for the GUI's camera. The pass
+# builds OGRE-Next compositor nodes, so it uses ign-rendering's ogre2 library
+# and OGRE-Next's headers directly.
+find_package(ignition-rendering6 REQUIRED COMPONENTS ogre2)
+find_package(PkgConfig REQUIRED)
+# ign-rendering's ogre2 headers include OGRE-Next's Hlms and Overlay headers.
+pkg_check_modules(OGRE_NEXT REQUIRED IMPORTED_TARGET OGRE-Next OGRE-Next-Hlms OGRE-Next-Overlay)
+add_library(citysim-bloom-pass STATIC src/BloomPass.cc)
+set_target_properties(citysim-bloom-pass PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_compile_features(citysim-bloom-pass PUBLIC cxx_std_17)
+target_compile_options(citysim-bloom-pass PRIVATE -Wall -Wextra -Wpedantic)
+# OGRE-Next's headers warn a lot; they are not ours.
+get_target_property(ogre_next_includes PkgConfig::OGRE_NEXT INTERFACE_INCLUDE_DIRECTORIES)
+target_include_directories(citysim-bloom-pass SYSTEM PRIVATE ${ogre_next_includes})
+target_link_libraries(citysim-bloom-pass
+  PUBLIC ignition-rendering6::ignition-rendering6 ignition-rendering6::ogre2
+  PRIVATE ignition-common4::ignition-common4 PkgConfig::OGRE_NEXT)
+
+add_library(citysim-bloom-system SHARED src/Bloom.cc)
+target_compile_options(citysim-bloom-system PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(citysim-bloom-system
+  citysim-bloom-pass
+  ignition-common4::ignition-common4
+  ignition-gazebo6::ignition-gazebo6
+  ignition-plugin1::register
+  sdformat12::sdformat12
+  ${CMAKE_DL_LIBS})
+
+# GUI plugins, found through IGN_GUI_PLUGIN_PATH (hooks/citysim.dsv). ign-gui
+# loads a plugin's QML from :/<library name>/<library name>.qml.
+find_package(ignition-gui6 REQUIRED)
+find_package(Qt5 REQUIRED COMPONENTS Core Qml Quick)
+qt5_add_resources(bloom_gui_resources src/gui/CitysimBloom.qrc)
+add_library(CitysimBloom SHARED src/BloomGui.cc ${bloom_gui_resources})
+set_target_properties(CitysimBloom PROPERTIES AUTOMOC ON)
+target_compile_options(CitysimBloom PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(CitysimBloom
+  citysim-bloom-pass
+  ignition-gui6::ignition-gui6
+  ignition-plugin1::register)
+
+# ign-rendering loads its ogre2 engine from its engine plugin directory: a
+# second file of libignition-rendering6-ogre2.so.6, next to the one in the
+# library path. A process that loads both has two copies of the library, with
+# two Ogre2RenderEngine singletons and two sets of render pass factories, and
+# the bloom pass (an Ogre2RenderPass) would bind to the copy whose engine never
+# starts. The run path makes the plugins load the engine's file, which
+# ign-rendering then finds loaded already.
+get_target_property(ign_rendering_includes ignition-rendering6::ignition-rendering6
+  INTERFACE_INCLUDE_DIRECTORIES)
+find_file(ign_rendering_config gz/rendering/config.hh
+  PATHS ${ign_rendering_includes} NO_DEFAULT_PATH REQUIRED)
+file(STRINGS ${ign_rendering_config} engine_dir_define
+  REGEX "^#define IGNITION_RENDERING_ENGINE_INSTALL_DIR ")
+string(REGEX REPLACE "^[^\"]*\"([^\"]*)\".*" "\\1" ign_rendering_engine_dir
+  "${engine_dir_define}")
+if(NOT IS_DIRECTORY "${ign_rendering_engine_dir}")
+  message(FATAL_ERROR "ign-rendering's engine plugin directory not found: "
+    "[${ign_rendering_engine_dir}] from ${ign_rendering_config}")
+endif()
+set_target_properties(citysim-bloom-system CitysimBloom PROPERTIES
+  BUILD_RPATH ${ign_rendering_engine_dir}
+  INSTALL_RPATH ${ign_rendering_engine_dir})
+
+install(TARGETS citysim-bloom-system CitysimBloom
   LIBRARY DESTINATION lib/${PROJECT_NAME})
 
 # Source assets that nothing loads (Blender file, original terrain image).
@@ -80,6 +148,9 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_traffic_lights test/test_traffic_lights.py
     ENV ${share} TIMEOUT 900)
   set_tests_properties(test_traffic_lights PROPERTIES LABELS "gazebo")
+  # Bloom on a sensor camera: a halo around a bright box, the rest as it was.
+  ament_add_pytest_test(test_bloom test/test_bloom.py ENV ${share} TIMEOUT 1200)
+  set_tests_properties(test_bloom PROPERTIES LABELS "gazebo")
 endif()
 
 ament_package()

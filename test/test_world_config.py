@@ -5,6 +5,9 @@
 # shadows, the GUI config and that nothing of Gazebo Classic is left. And the
 # TrafficLights system's config (pilsbot/pilsbot_simulation#8): the Classic
 # key mapping, and the environment hook that puts the system on the plugin path.
+# Bloom (pilsbot/pilsbot_simulation#9): on in both worlds, for the sensor
+# cameras (a system) and the GUI's camera (a GUI plugin), with Classic's
+# weights; the hook puts the GUI plugin on the GUI's plugin path.
 import os
 from pathlib import Path
 import re
@@ -27,7 +30,11 @@ MODELS = PKG / 'models'
 FUEL = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/'
 # The Gazebo systems this package builds, by library name (lib<name>.so).
 TRAFFIC_LIGHTS = 'citysim-traffic-lights-system'
-OWN_SYSTEMS = {TRAFFIC_LIGHTS}
+BLOOM = 'citysim-bloom-system'
+OWN_SYSTEMS = {TRAFFIC_LIGHTS, BLOOM}
+# The GUI plugins this package builds, by library name.
+BLOOM_GUI = 'CitysimBloom'
+OWN_GUI_PLUGINS = {BLOOM_GUI}
 
 
 def hook_paths(variable):
@@ -80,14 +87,16 @@ FORTRESS_GUI_CONFIG = Path('/usr/share/ignition/ignition-gazebo6/gui/gui.config'
 
 
 @pytest.mark.parametrize('name', WORLDS)
-def test_gui_is_fortress_default_plus_key_publisher(name):
+def test_gui_is_fortress_default_plus_key_publisher_and_bloom(name):
     # A world's <gui> replaces Fortress's default GUI config, so it lists the
-    # defaults along with the KeyPublisher (keyboard to /keyboard/keypress).
+    # defaults along with the KeyPublisher (keyboard to /keyboard/keypress)
+    # and Bloom for the GUI's camera.
     gui = world_of(name).find('gui')
     assert gui is not None
     plugins = [p.get('filename') for p in gui.findall('plugin')]
     assert len(plugins) == len(set(plugins))
-    assert sorted(set(plugins) ^ (FORTRESS_GUI_DEFAULTS | {'KeyPublisher'})) == []
+    assert sorted(set(plugins) ^ (FORTRESS_GUI_DEFAULTS | {'KeyPublisher'} | OWN_GUI_PLUGINS)) \
+        == []
 
 
 @pytest.mark.skipif(not FORTRESS_GUI_CONFIG.is_file(),
@@ -114,6 +123,43 @@ def test_own_systems_are_on_the_hooks_plugin_path(variable, system):
     paths = hook_paths(variable)
     assert [p for p in paths if (p / f'lib{system}.so').is_file()], \
         f'lib{system}.so is in none of {variable}: {[str(p) for p in paths]}'
+
+
+# Fortress's GUI finds plugins on IGN_GUI_PLUGIN_PATH (Garden and later:
+# GZ_GUI_PLUGIN_PATH).
+@pytest.mark.parametrize('variable', ['IGN_GUI_PLUGIN_PATH', 'GZ_GUI_PLUGIN_PATH'])
+@pytest.mark.parametrize('plugin', sorted(OWN_GUI_PLUGINS))
+def test_own_gui_plugins_are_on_the_hooks_gui_plugin_path(variable, plugin):
+    paths = hook_paths(variable)
+    assert [p for p in paths if (p / f'lib{plugin}.so').is_file()], \
+        f'lib{plugin}.so is in none of {variable}: {[str(p) for p in paths]}'
+
+
+# Classic citysim's bloom: the BloomVisualPlugin on the city's `shaderbox`,
+# which put the Bloom compositor on every camera with its BloomBlend2 weights
+# (Bloom2.material): the image as it is plus a fifth of the blurred bright pass.
+CLASSIC_BLOOM_WEIGHTS = {'original_image_weight': 1.0, 'blur_weight': 0.2}
+
+
+def bloom_weights(plugin):
+    return {w: float(plugin.findtext(w)) for w in CLASSIC_BLOOM_WEIGHTS}
+
+
+@pytest.mark.parametrize('name', WORLDS)
+def test_bloom_is_on_for_the_sensor_cameras_with_classic_weights(name):
+    plugins = [p for p in world_of(name).findall('plugin') if p.get('filename') == BLOOM]
+    assert len(plugins) == 1, f'{len(plugins)} Bloom systems'
+    assert plugins[0].get('name') == 'citysim::Bloom'
+    assert bloom_weights(plugins[0]) == pytest.approx(CLASSIC_BLOOM_WEIGHTS)
+
+
+@pytest.mark.parametrize('name', WORLDS)
+def test_bloom_is_on_for_the_gui_camera_with_the_weights_of_the_sensors(name):
+    world = world_of(name)
+    gui = [p for p in world.find('gui').findall('plugin') if p.get('filename') == BLOOM_GUI]
+    assert len(gui) == 1, f'{len(gui)} Bloom GUI plugins'
+    system = next(p for p in world.findall('plugin') if p.get('filename') == BLOOM)
+    assert bloom_weights(gui[0]) == pytest.approx(bloom_weights(system))
 
 
 # The stop lights of Classic citysim's TrafficLightsGUIPlugin config

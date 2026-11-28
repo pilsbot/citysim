@@ -26,11 +26,13 @@ a point on a road: x −35, y −1.8 (road_x_3, right lane).
     source install/setup.bash
     ign gazebo $(ros2 pkg prefix citysim)/share/citysim/worlds/simple_city.sdf
 
-The package's environment hook adds its models to `IGN_GAZEBO_RESOURCE_PATH`
-and its systems (`lib/citysim`) to `IGN_GAZEBO_SYSTEM_PLUGIN_PATH` (and the
-`GZ_SIM_*` variables for Garden and later). The build generates
-city_terrain's meshes from its heightmap (needs `python3-pil`) and builds the
-worlds' systems against Fortress (`libignition-gazebo6-dev`). With CMake 4,
+The package's environment hook adds its models to `IGN_GAZEBO_RESOURCE_PATH`,
+its systems (`lib/citysim`) to `IGN_GAZEBO_SYSTEM_PLUGIN_PATH` and its GUI
+plugin to `IGN_GUI_PLUGIN_PATH` (and the `GZ_SIM_*`/`GZ_GUI_*` variables for
+Garden and later). The build generates city_terrain's meshes from its
+heightmap (needs `python3-pil`) and builds the worlds' systems and GUI plugin
+against Fortress (`libignition-gazebo6-dev`, `libignition-rendering6-dev`
+with its OGRE-Next, `libignition-gui6-dev`, Qt 5). With CMake 4,
 pass `--cmake-args -DCMAKE_POLICY_VERSION_MINIMUM=3.5` (Fortress's CMake
 config files declare an old minimum).
 
@@ -60,6 +62,61 @@ yellow, green) lights on both lights of the stop light post `model`, the
 other two colours go dark. Without the GUI:
 
     ign topic -t /keyboard/keypress -m ignition.msgs.Int32 -p 'data: 81'
+
+**Bloom:** every camera's image gets Classic citysim's bloom: bright parts
+of the image glow into their surroundings. The sensor cameras (the robot's
+RGB and mono cameras; not depth, thermal, segmentation or lidar) get it from
+the world's `citysim::Bloom` system, the GUI's 3D view from the `CitysimBloom`
+GUI plugin in the world's `<gui>`. Both take Classic's weights:
+
+    <plugin filename="citysim-bloom-system" name="citysim::Bloom">
+      <original_image_weight>1.0</original_image_weight>
+      <blur_weight>0.2</blur_weight>
+    </plugin>
+
+The result is `image * original_image_weight + blurred bright pass *
+blur_weight`; a higher `blur_weight` glows more. For images without bloom
+(perception tests that want the plain render), remove the system from the
+world (and `CitysimBloom` from `<gui>` for the 3D view). It costs the cameras
+next to nothing: the block world with one 1280x720 camera at 30 Hz ran at a
+real-time factor of 0.713 with it and 0.727 without, on an Intel HD 520.
+
+How it works: Fortress's ign-rendering 6 has no bloom pass, so
+`src/BloomPass.cc` is one, an ogre2 render pass (an OGRE-Next compositor
+node, chained between a camera's scene pass and its final pass, as
+ign-rendering's own Gaussian noise pass). It runs Classic's chain at 5 % of
+the image size: bright pass, vertical and horizontal Gaussian blur, blend
+(Classic's GLSL programs, ported to GLSL 3.30 in `src/BloomShaders.hh`). Two
+things differ from Classic: ogre2 cameras render into sRGB textures, so the
+programs convert to and from the sRGB-encoded values that Classic's threshold
+and weights act on; and the bright pass samples the image bilinearly
+(Classic: unfiltered), so that small bright spots do not flicker.
+Mono (L8) cameras get the same bloom as RGB ones, but their images are
+darker: ign-rendering 6 renders every camera in sRGB colour and makes the
+L8 image by decoding it to linear, the halo included.
+
+Two Fortress details that the system handles, for whoever touches it:
+
+- It looks for new cameras at the start of every rendered frame through an
+  OGRE frame listener. The Sensors system's `PreRender` event would be the
+  obvious hook, but while anything is connected to it, the Sensors system
+  updates the scene at every physics step: that cost the block world 40 % of
+  its real-time factor. The event is used once, to set up the listener in the
+  render thread.
+- ign-rendering loads its ogre2 engine from its engine plugin directory, a
+  second file of `libignition-rendering6-ogre2.so.6`. The plugins link that
+  library (the pass is an `Ogre2RenderPass`), and their run path points at the
+  engine plugin directory, so that a process has one copy of it, not two with
+  two render engines.
+
+**On Harmonic:** Harmonic (gz-rendering 8) has no bloom pass either. The
+port carries over with the renames (`ignition::` to `gz::`, `ign-rendering6`
+to `gz-rendering8`, `IGN_GUI_PLUGIN_PATH` to `GZ_GUI_PLUGIN_PATH`); the
+render pass and compositor API stay. Check whether gz-sim 8's Sensors system
+still forces scene updates for `PreRender` subscribers. Harmonic does ship a
+lens flare (gz-rendering's `LensFlarePass`, the `gz-sim-lens-flare-system`),
+which replaces Classic citysim's LensFlare plugin there
+([#10](https://github.com/pilsbot/pilsbot_simulation/issues/10)).
 
 ## Differences from Classic citysim
 
@@ -100,11 +157,12 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
 - **Plugins:** Joy is gone (the robot uses ROS `joy`), KeyboardGUI is the
   KeyPublisher. TrafficLights is a world system now instead of a GUI plugin
   ([#8](https://github.com/pilsbot/pilsbot_simulation/issues/8)), with the
-  same `<key>` config; it also works headless. Bloom
-  ([#9](https://github.com/pilsbot/pilsbot_simulation/issues/9)) is being
-  ported; LensFlare waits for Harmonic, which ships one
-  ([#10](https://github.com/pilsbot/pilsbot_simulation/issues/10)). Their
-  Classic sources in `plugins/` and `media/` are not built.
+  same `<key>` config; it also works headless. Bloom is a world system plus
+  a GUI plugin instead of a visual plugin on the `shaderbox` model
+  ([#9](https://github.com/pilsbot/pilsbot_simulation/issues/9), see above).
+  LensFlare waits for Harmonic, which ships one
+  ([#10](https://github.com/pilsbot/pilsbot_simulation/issues/10)); its
+  Classic source in `plugins/` is not built.
 - **No sky and no clouds** (a plain grey background).
 
 Known leftovers in the log: some Fuel models look for textures of other models
@@ -118,8 +176,9 @@ names first; the wheels of a few cars stay untextured.
 
 - `test_world_config`: the worlds' SDF without Gazebo (physics step, shadows,
   GUI, nothing of Classic left, every URI from Fuel or this package, static
-  scenery, actors, Classic's traffic light keys) and the environment hook's
-  system plugin path.
+  scenery, actors, Classic's traffic light keys, Bloom with Classic's weights
+  for the sensors and the GUI) and the environment hook's system and GUI
+  plugin paths.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the
@@ -135,3 +194,10 @@ names first; the wheels of a few cars stay untextured.
   front of cameras; `ign topic` presses Q (Qt code) and a (ASCII), and the
   cameras must show the configured colour lit on both lights of each post.
   Skipped like `test_world_load`.
+- `test_bloom` (label `gazebo`, about a minute): a camera looks at a bright
+  and a dim box in front of a black wall, with and without `citysim::Bloom`:
+  with it, the wall next to the bright box gets a halo, everything far from
+  it (the dim box too) stays as it was, a higher `blur_weight` glows more, and
+  a camera spawned while the world runs gets the same halo. The GUI plugin
+  gets a load check in an offscreen `ign gui` (needs `DISPLAY`). Skipped like
+  `test_world_load`.
