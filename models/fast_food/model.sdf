@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!-- The Fuel model Fast Food colours its mesh with an OGRE material script,
+     which ogre2 does not render: the model is black in every camera. The
+     same mesh and collision from Fuel, its diffuse texture as a PBR albedo
+     map. -->
+<sdf version="1.9">
+  <model name="fast_food">
+    <static>true</static>
+    <link name="link">
+      <pose>0 0 3.15931296 0 0 0</pose>
+      <collision name="collision">
+        <geometry>
+          <mesh>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food/3/files/meshes/fast_food.dae</uri>
+            <scale>3 3 2</scale>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food/3/files/meshes/fast_food.dae</uri>
+            <scale>3 3 2</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food/3/files/materials/textures/FastFood_Diffuse.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.8</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
