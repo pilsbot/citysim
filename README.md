@@ -15,7 +15,7 @@ after the spike in
 | World file | World name | What |
 |---|---|---|
 | `worlds/simple_city.sdf` | `citysim` | The full city, 638 models. Sun without shadows. |
-| `worlds/simple_city_block.sdf` | `citysim_block` | A cropped block around the robot's spawn road (x −60…30, y −30…30), for perception and mapping: about 0.23 real-time factor with the robot's cameras on a laptop, where the full city reaches 0.18–0.20. |
+| `worlds/simple_city_block.sdf` | `citysim_block` | A cropped block around the robot's spawn road (x −60…30, y −30…30), for perception and mapping: about 0.23 real-time factor with the robot's cameras on a laptop, where the full city reaches 0.18–0.20. No moving cars. |
 
 Both step physics at 2 ms, as Classic citysim did. Street level is z = 5.01;
 a point on a road: x −35, y −1.8 (road_x_3, right lane).
@@ -109,6 +109,37 @@ Two Fortress details that the system handles, for whoever touches it:
   engine plugin directory, so that a process has one copy of it, not two with
   two render engines.
 
+**Moving cars:** the full city's 8 moving cars drive from one end of their
+road to the other and start again, as in Classic citysim. Each is a static
+car model with the `citysim::WaypointMover` model system in its `<include>`:
+
+    <plugin filename="citysim-waypoint-mover-system" name="citysim::WaypointMover">
+      <loop>true</loop>  <!-- the default; false: stop at the last waypoint -->
+      <collision_update_rate>10</collision_update_rate>  <!-- the default -->
+      <waypoint><time>0</time><pose>-43.15 -90.0 5.01 0 0 1.5708</pose></waypoint>
+      <waypoint><time>47</time><pose>-43.15 100.0 5.01 0 0 1.5708</pose></waypoint>
+    </plugin>
+
+A waypoint is a sim time in seconds and the model's world pose then (the
+trajectories are Classic's, with the car's quarter turn that Classic's
+actors added). In between, the position is linear and the rotation a slerp;
+after the last waypoint the car jumps back to the first. Kinematic, no
+forces, the car stays static:
+
+- What cameras and the GUI see moves at every step: the system sets the
+  model's pose.
+- Its collisions follow `collision_update_rate` times per second of sim
+  time, through the model's `WorldPoseCmd` (as `set_pose` does), which the
+  Physics system applies; in between they lag up to one period's travel
+  behind a car, at 10 Hz 0.87 m for the fastest (car_628, 8.7 m/s).
+  Moving a static model through the Physics system is what costs: at every
+  2 ms step, the 8 cars took the full city (server only) from a real-time
+  factor of 0.27 to 0.18; at 10 Hz it is 0.266.
+- A box dropped onto a car lands on its roof where the car is. What stands
+  in a car's way is not pushed aside, though: the car has no velocity, only
+  a new pose, and passes through it (tried with a box on the ground in a
+  car's path: it did not move).
+
 **On Harmonic:** Harmonic (gz-rendering 8) has no bloom pass either. The
 port carries over with the renames (`ignition::` to `gz::`, `ign-rendering6`
 to `gz-rendering8`, `IGN_GUI_PLUGIN_PATH` to `GZ_GUI_PLUGIN_PATH`); the
@@ -151,9 +182,11 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   composes an actor's `<pose>` with its waypoints), no trajectory lasts 0 s
   (stalls the render thread), and the skins carry the walking animation
   (Fortress crashes on a skin without one).
-- **The 8 moving cars are parked** at their start poses: Fortress actors
-  cannot carry a model. A waypoint mover is
-  [pilsbot_simulation#11](https://github.com/pilsbot/pilsbot_simulation/issues/11).
+- **The 8 moving cars are static models** moved by a system along their
+  Classic trajectories (see above): Fortress actors cannot carry a model
+  ([#11](https://github.com/pilsbot/pilsbot_simulation/issues/11)). Their
+  motion is Classic's; with more than two waypoints Classic's actors
+  followed a spline, the system is piecewise linear.
 - **Plugins:** Joy is gone (the robot uses ROS `joy`), KeyboardGUI is the
   KeyPublisher. TrafficLights is a world system now instead of a GUI plugin
   ([#8](https://github.com/pilsbot/pilsbot_simulation/issues/8)), with the
@@ -177,8 +210,8 @@ names first; the wheels of a few cars stay untextured.
 - `test_world_config`: the worlds' SDF without Gazebo (physics step, shadows,
   GUI, nothing of Classic left, every URI from Fuel or this package, static
   scenery, actors, Classic's traffic light keys, Bloom with Classic's weights
-  for the sensors and the GUI) and the environment hook's system and GUI
-  plugin paths.
+  for the sensors and the GUI, the moving cars' Classic trajectories) and the
+  environment hook's system and GUI plugin paths.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the
@@ -201,3 +234,11 @@ names first; the wheels of a few cars stay untextured.
   a camera spawned while the world runs gets the same halo. The GUI plugin
   gets a load check in an offscreen `ign gui` (needs `DISPLAY`). Skipped like
   `test_world_load`.
+- `test_waypoint_mover` (label `gazebo`, about 15 s, no Fuel): box cars with
+  `citysim::WaypointMover` in their `<include>`. Every pose on the world's
+  `pose/info` is the trajectory's pose at its sim time: a looping car with a
+  turn starts again after its last waypoint, one without loop stops there.
+  The collision moves with the car: a box on its roof falls once it leaves,
+  a box dropped on it at its last waypoint lands on its roof. Bad waypoints
+  (times going back, a waypoint without `<time>` or `<pose>`) are reported
+  and the car stays. Skipped like `test_world_load`.

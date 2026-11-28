@@ -4,8 +4,8 @@ project(citysim)
 # A world package for Gazebo Fortress: worlds, models, media and the worlds'
 # systems and GUI plugins. TrafficLights (pilsbot/pilsbot_simulation#8) is the
 # Fortress port of Classic's TrafficLightsGUIPlugin, Bloom (#9) of its
-# BloomVisualPlugin. The Classic LensFlare plugin in plugins/ is not built: it
-# waits for Harmonic (#10).
+# BloomVisualPlugin, WaypointMover (#11) replaces its car actors. The Classic
+# LensFlare plugin in plugins/ is not built: it waits for Harmonic (#10).
 
 find_package(ament_cmake REQUIRED)
 
@@ -29,6 +29,20 @@ target_link_libraries(citysim-traffic-lights-system
   ignition-transport11::ignition-transport11
   sdformat12::sdformat12)
 install(TARGETS citysim-traffic-lights-system
+  LIBRARY DESTINATION lib/${PROJECT_NAME})
+
+# The moving cars (#11): a model system that sets a static model's pose
+# along waypoints, as Classic's car actors drove.
+add_library(citysim-waypoint-mover-system SHARED src/WaypointMover.cc)
+target_compile_features(citysim-waypoint-mover-system PRIVATE cxx_std_17)
+target_compile_options(citysim-waypoint-mover-system PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(citysim-waypoint-mover-system
+  ignition-common4::ignition-common4
+  ignition-gazebo6::ignition-gazebo6
+  ignition-math6::ignition-math6
+  ignition-plugin1::register
+  sdformat12::sdformat12)
+install(TARGETS citysim-waypoint-mover-system
   LIBRARY DESTINATION lib/${PROJECT_NAME})
 
 # Bloom: an ogre2 render pass (src/BloomPass.cc), linked into the system for
@@ -151,6 +165,10 @@ if(BUILD_TESTING)
   # Bloom on a sensor camera: a halo around a bright box, the rest as it was.
   ament_add_pytest_test(test_bloom test/test_bloom.py ENV ${share} TIMEOUT 1200)
   set_tests_properties(test_bloom PROPERTIES LABELS "gazebo")
+  # The moving cars' system: a static model follows its waypoints, and loops.
+  ament_add_pytest_test(test_waypoint_mover test/test_waypoint_mover.py
+    ENV ${share} TIMEOUT 600)
+  set_tests_properties(test_waypoint_mover PROPERTIES LABELS "gazebo")
 endif()
 
 ament_package()
