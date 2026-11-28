@@ -46,9 +46,12 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_world_config test/test_world_config.py ENV ${share})
   # Headless Gazebo runs with cameras, minutes on integrated graphics (the
   # first run downloads the Fuel models). Label "gazebo":
-  # `colcon test --ctest-args -LE gazebo` leaves them out.
+  # `colcon test --ctest-args -LE gazebo` leaves them out. Each run stops its
+  # Gazebo processes at its own timeout (cold cache: 2 x 900 s for the worlds,
+  # 300 s terrain, 900 s models); ctest's limit is above their sum, so that
+  # ctest never kills pytest with a Gazebo still running.
   ament_add_pytest_test(test_world_load test/test_world_load.py
-    ENV ${share} TIMEOUT 2400)
+    ENV ${share} TIMEOUT 3600)
   set_tests_properties(test_world_load PROPERTIES LABELS "gazebo")
 endif()
 

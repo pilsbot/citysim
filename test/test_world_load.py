@@ -100,16 +100,33 @@ def fuel_cache():
         / 'models'
 
 
+def cached_fuel_sdf(name):
+    """The model.sdf of the newest cached version of a Fuel model, or None."""
+    versions = [p for p in (fuel_cache() / name.lower()).glob('*/model.sdf')
+                if p.parent.name.isdigit()]
+    return max(versions, key=lambda p: int(p.parent.name), default=None)
+
+
 def fuel_models_of(path, seen=None):
-    """Names of the Fuel models a world or model needs, through this package's models."""
+    """
+    Names of the Fuel models a world or model needs.
+
+    Also those that this package's models need, and those that cached Fuel
+    models need: they include this package's models too (Stop Light Post
+    includes model://stop_light, house 3 and the 45 degree barriers others).
+    """
     seen = set() if seen is None else seen
     text = path.read_text()
     names = {u.split('/')[0] for u in re.findall(re.escape(FUEL_MODELS) + r'([^<]+)', text)}
-    for model in set(re.findall(r'model://([^/<\s]+)', text)) - seen:
-        seen.add(model)
-        if (MODELS / model / 'model.sdf').is_file():
-            names |= fuel_models_of(MODELS / model / 'model.sdf', seen)
-    return names
+    found = set(names)
+    nested = [('fuel:' + n.lower(), cached_fuel_sdf(n)) for n in names] + [
+        ('model:' + m, MODELS / m / 'model.sdf')
+        for m in set(re.findall(r'model://([^/<\s]+)', text))]
+    for key, sdf in nested:
+        if key not in seen and sdf is not None and sdf.is_file():
+            seen.add(key)
+            found |= fuel_models_of(sdf, seen)
+    return found
 
 
 def uncached_fuel_models(path):
@@ -152,8 +169,13 @@ def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
 <model name="{name}">
   <pose>{pose}</pose>
   <link name="link">
-    <inertial><mass>10</mass><inertia><ixx>0.2</ixx><iyy>0.2</iyy><izz>0.3</izz></inertia></inertial>
-    <collision name="collision"><geometry><box><size>0.4 0.4 {height}</size></box></geometry></collision>
+    <inertial>
+      <mass>10</mass>
+      <inertia><ixx>0.2</ixx><iyy>0.2</iyy><izz>0.3</izz></inertia>
+    </inertial>
+    <collision name="collision">
+      <geometry><box><size>0.4 0.4 {height}</size></box></geometry>
+    </collision>
   </link>
 </model>''')
 
