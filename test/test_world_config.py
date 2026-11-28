@@ -8,6 +8,9 @@
 # Bloom (pilsbot/pilsbot_simulation#9): on in both worlds, for the sensor
 # cameras (a system) and the GUI's camera (a GUI plugin), with Classic's
 # weights; the hook puts the GUI plugin on the GUI's plugin path.
+# The moving cars (pilsbot/pilsbot_simulation#11): the WaypointMover system on
+# each of Classic's 8 car actors, with its trajectory.
+import math
 import os
 from pathlib import Path
 import re
@@ -32,6 +35,9 @@ FUEL = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/'
 TRAFFIC_LIGHTS = 'citysim-traffic-lights-system'
 BLOOM = 'citysim-bloom-system'
 OWN_SYSTEMS = {TRAFFIC_LIGHTS, BLOOM}
+# The model systems, in a model's <include>.
+WAYPOINT_MOVER = 'citysim-waypoint-mover-system'
+OWN_MODEL_SYSTEMS = {WAYPOINT_MOVER}
 # The GUI plugins this package builds, by library name.
 BLOOM_GUI = 'CitysimBloom'
 OWN_GUI_PLUGINS = {BLOOM_GUI}
@@ -118,7 +124,7 @@ def test_world_systems_are_fortress_systems(name):
 # later: GZ_SIM_SYSTEM_PLUGIN_PATH); the package's hook adds its library dir.
 @pytest.mark.parametrize('variable', ['IGN_GAZEBO_SYSTEM_PLUGIN_PATH',
                                       'GZ_SIM_SYSTEM_PLUGIN_PATH'])
-@pytest.mark.parametrize('system', sorted(OWN_SYSTEMS))
+@pytest.mark.parametrize('system', sorted(OWN_SYSTEMS | OWN_MODEL_SYSTEMS))
 def test_own_systems_are_on_the_hooks_plugin_path(variable, system):
     paths = hook_paths(variable)
     assert [p for p in paths if (p / f'lib{system}.so').is_file()], \
@@ -303,3 +309,84 @@ def test_block_is_a_crop_of_the_full_city():
     block = {i.findtext('name') for i in world_of('citysim_block').findall('include')}
     assert block < full
     assert len(block) < len(full) / 4
+
+
+# Classic citysim's moving cars (simple_city.world.erb, `moving_cars`): an
+# <actor> each, wrapping a car model turned by a quarter turn (the cars'
+# meshes face +y, Classic's trajectories run along their yaw 0), driving
+# from one end of a road to the other and starting again (<script> loops by
+# default). Car: (waypoints as (time [s], (x, y, z, yaw)) of the actor).
+CLASSIC_CAR_YAW = math.pi / 2
+CLASSIC_MOVING_CARS = {
+    'car_622': [(0, (-43.15, -90, 5.01, 0)), (47, (-43.15, 100, 5.01, 0))],
+    'car_624': [(0, (-46.85, 100, 5.01, math.pi)), (41, (-46.85, -90, 5.01, math.pi))],
+    'car_626': [(0, (-15, -100, 5.01, 0)), (32, (-15, 100, 5.01, 0))],
+    'car_628': [(0, (45, 100, 5.01, math.pi)), (23, (45, -100, 5.01, math.pi))],
+    'car_630': [(0, (108.15, 100, 5.01, math.pi)), (46, (108.15, -100, 5.01, math.pi))],
+    'car_632': [(0, (111.85, 100, 5.01, math.pi)), (30, (111.85, -100, 5.01, math.pi))],
+    'car_634': [(0, (118.15, -100, 5.01, 0)), (31, (118.15, 100, 5.01, 0))],
+    'car_636': [(0, (121.85, -100, 5.01, 0)), (34, (121.85, 100, 5.01, 0))],
+}
+
+
+def pose_of(text):
+    """(x, y, z, yaw) of an SDF pose without roll and pitch."""
+    x, y, z, roll, pitch, yaw = map(float, text.split())
+    assert (roll, pitch) == (0, 0)
+    return x, y, z, math.remainder(yaw, 2 * math.pi)
+
+
+def model_plugins(world):
+    """Per model of the world (an <include> or <model>), its <plugin>s."""
+    return {(e.findtext('name') or e.get('name')).strip(): e.findall('plugin')
+            for e in world.findall('include') + world.findall('model')}
+
+
+def waypoint_movers(name):
+    """Per moving model of a world: (loop, [(time, (x, y, z, yaw))])."""
+    movers = {}
+    for model, plugins in model_plugins(world_of(name)).items():
+        for plugin in plugins:
+            if plugin.get('filename') != WAYPOINT_MOVER:
+                continue
+            assert plugin.get('name') == 'citysim::WaypointMover'
+            assert model not in movers, f'{model}: two WaypointMovers'
+            loop = plugin.findtext('loop', 'true').strip() == 'true'
+            movers[model] = (loop, [(float(w.findtext('time')), pose_of(w.findtext('pose')))
+                                    for w in plugin.findall('waypoint')])
+    return movers
+
+
+@pytest.mark.parametrize('name', WORLDS)
+def test_model_systems_are_own_systems(name):
+    for model, plugins in model_plugins(world_of(name)).items():
+        for plugin in plugins:
+            assert plugin.get('filename') in OWN_MODEL_SYSTEMS, (model, plugin.get('filename'))
+
+
+def test_full_city_moves_the_classic_cars_along_their_trajectories():
+    # The WaypointMover's waypoints are the model's world poses: Classic's
+    # actor poses with the car's quarter turn.
+    expected = {car: (True, [(t, (x, y, z, math.remainder(yaw + CLASSIC_CAR_YAW, 2 * math.pi)))
+                             for t, (x, y, z, yaw) in waypoints])
+                for car, waypoints in CLASSIC_MOVING_CARS.items()}
+    movers = waypoint_movers('citysim')
+    assert sorted(movers) == sorted(expected)
+    for car, (loop, waypoints) in expected.items():
+        assert movers[car][0] == loop, car
+        assert len(movers[car][1]) == len(waypoints), car
+        for (t, pose), (et, epose) in zip(movers[car][1], waypoints):
+            assert t == pytest.approx(et), car
+            assert pose == pytest.approx(epose), car
+
+
+@pytest.mark.parametrize('name', WORLDS)
+def test_moving_cars_start_where_they_stand(name):
+    # The include's pose is the first waypoint: the car does not jump at the
+    # first step.
+    world = world_of(name)
+    poses = {i.findtext('name').strip(): pose_of(i.findtext('pose'))
+             for i in world.findall('include')}
+    for car, (_, waypoints) in waypoint_movers(name).items():
+        assert waypoints[0][0] == 0, car
+        assert poses[car] == pytest.approx(waypoints[0][1]), car

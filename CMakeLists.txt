@@ -151,6 +151,10 @@ if(BUILD_TESTING)
   # Bloom on a sensor camera: a halo around a bright box, the rest as it was.
   ament_add_pytest_test(test_bloom test/test_bloom.py ENV ${share} TIMEOUT 1200)
   set_tests_properties(test_bloom PROPERTIES LABELS "gazebo")
+  # The moving cars' system: a static model follows its waypoints, and loops.
+  ament_add_pytest_test(test_waypoint_mover test/test_waypoint_mover.py
+    ENV ${share} TIMEOUT 600)
+  set_tests_properties(test_waypoint_mover PROPERTIES LABELS "gazebo")
 endif()
 
 ament_package()
