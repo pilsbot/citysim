@@ -67,12 +67,13 @@ def test_world_name(name):
 
 
 @pytest.mark.parametrize('name', WORLDS)
-def test_physics_step_is_2ms(name):
-    # As Classic citysim. The full city costs ~7 ms of wall time per step
-    # whatever the step size, so a 1 ms step halves the real-time factor.
+def test_physics_step_is_4ms(name):
+    # Twice Classic citysim's 2 ms: a step costs about the same wall time
+    # whatever its length, so the step size scales the real-time factor
+    # (README, physics speed).
     physics = world_of(name).findall('physics')
     assert len(physics) == 1
-    assert float(physics[0].find('max_step_size').text) == pytest.approx(0.002)
+    assert float(physics[0].find('max_step_size').text) == pytest.approx(0.004)
 
 
 def test_full_city_sun_casts_no_shadows():

@@ -17,7 +17,8 @@ after the spike in
 | `worlds/simple_city.sdf` | `citysim` | The full city, 638 models. Sun without shadows. |
 | `worlds/simple_city_block.sdf` | `citysim_block` | A cropped block around the robot's spawn road (x −60…30, y −30…30), for perception and mapping: about 0.23 real-time factor with the robot's cameras on a laptop, where the full city reaches 0.18–0.20. No moving cars. |
 
-Both step physics at 2 ms, as Classic citysim did. Street level is z = 5.01;
+Both step physics at 4 ms (Classic citysim: 2 ms; see the Fortress port's
+note on physics speed). Street level is z = 5.01;
 a point on a road: x −35, y −1.8 (road_x_3, right lane).
 
 ## Build and run
@@ -193,6 +194,16 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
 
   With ode, it reaches 0.95 without the trees and 0.98 without the physics
   system (single runs).
+
+  **The step is 4 ms**, twice Classic's. Most of a step's cost does not
+  depend on its length, and much of it is not physics: Fortress's
+  `SimulationRunner::ProcessRecreateEntitiesRemove` scans every entity at
+  every step (about 1 ms in the full city), and the Physics system's pose
+  update for a moving model scans by entity too. So a moving robot costs
+  more the more entities the world has: in the full city about 1.7 ms per
+  step, on a flat world 0.2 ms. pilsbot's `sim.launch.py world:=citysim`
+  (robot, controllers, no cameras) ran at RTF 0.58 with a 2 ms step and at
+  real time with 4 ms; with its cameras, 0.43 and 0.63.
 - **Actors:** waypoints are world poses with the skin's hip height (Fortress
   composes an actor's `<pose>` with its waypoints), no trajectory lasts 0 s
   (stalls the render thread), and the skins carry the walking animation
