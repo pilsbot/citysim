@@ -9,6 +9,45 @@
     <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
       <render_engine>ogre2</render_engine>
     </plugin>
+    <!-- Stop lights on key presses (the GUI's KeyPublisher), as in Classic
+         citysim. Values are ASCII as in Classic; the KeyPublisher's Qt key codes
+         (upper case) match them too. -->
+    <plugin filename="citysim-traffic-lights-system" name="citysim::TrafficLights">
+      <!-- Q -->
+      <key value="113" model="stop_light_post_475" color="red" />
+      <key value="113" model="stop_light_post_482" color="green" />
+      <key value="113" model="stop_light_post_485" color="green" />
+      <key value="113" model="stop_light_post_479" color="red" />
+      <!-- A -->
+      <key value="97" model="stop_light_post_475" color="green" />
+      <key value="97" model="stop_light_post_482" color="red" />
+      <key value="97" model="stop_light_post_485" color="red" />
+      <key value="97" model="stop_light_post_479" color="green" />
+      <!-- W -->
+      <key value="119" model="stop_light_post_476" color="red" />
+      <key value="119" model="stop_light_post_483" color="green" />
+      <key value="119" model="stop_light_post_480" color="red" />
+      <!-- S -->
+      <key value="115" model="stop_light_post_476" color="green" />
+      <key value="115" model="stop_light_post_483" color="red" />
+      <key value="115" model="stop_light_post_480" color="green" />
+      <!-- E -->
+      <key value="101" model="stop_light_post_477" color="red" />
+      <key value="101" model="stop_light_post_486" color="green" />
+      <key value="101" model="stop_light_post_481" color="red" />
+      <!-- D -->
+      <key value="100" model="stop_light_post_477" color="green" />
+      <key value="100" model="stop_light_post_486" color="red" />
+      <key value="100" model="stop_light_post_481" color="green" />
+      <!-- R -->
+      <key value="114" model="stop_light_post_478" color="red" />
+      <key value="114" model="stop_light_post_484" color="green" />
+      <key value="114" model="stop_light_post_487" color="green" />
+      <!-- F -->
+      <key value="102" model="stop_light_post_478" color="green" />
+      <key value="102" model="stop_light_post_484" color="red" />
+      <key value="102" model="stop_light_post_487" color="red" />
+    </plugin>
     <physics name="2ms" type="ignored">
       <max_step_size>0.002</max_step_size>
       <real_time_factor>1.0</real_time_factor>

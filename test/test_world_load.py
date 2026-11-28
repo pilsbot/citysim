@@ -14,11 +14,12 @@
 # models coloured by OGRE material scripts render black on ogre2).
 #
 # The worlds come from the installed package, with its models on the resource
-# path. The Fuel models are downloaded to the Fuel cache on first use (about
-# 110 MB, two minutes); without a network and with an incomplete cache the
-# world tests are skipped and say so. Skipped where Gazebo Fortress (ign) is
-# missing, or with PILSBOT_SKIP_GAZEBO_TESTS=1; `colcon test --ctest-args
-# -LE gazebo` leaves them out as well.
+# path and its systems (TrafficLights) on the system plugin path. The Fuel
+# models are downloaded to the Fuel cache on first use (about 110 MB, two
+# minutes); without a network and with an incomplete cache the world tests are
+# skipped and say so. Skipped where Gazebo Fortress (ign) is missing, or with
+# PILSBOT_SKIP_GAZEBO_TESTS=1; `colcon test --ctest-args -LE gazebo` leaves
+# them out as well.
 import codecs
 import os
 from pathlib import Path
@@ -32,6 +33,7 @@ import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 import pytest
+from test_world_config import hook_paths
 
 
 def installed_share():
@@ -60,7 +62,8 @@ PROBE_HEIGHT = 0.1
 STREET_LEVEL = 5.01
 
 # A broken world: SDF errors (sdformat), an include or a mesh that does not
-# resolve, a failed Fuel download, a crash.
+# resolve, a failed Fuel download, a crash, a system that does not load or
+# reports an error (TrafficLights: a stop light it cannot find).
 LOG_ERRORS = [
     r'Error Code \d+',
     r'Unable to find uri\[',
@@ -70,6 +73,8 @@ LOG_ERRORS = [
     r'[Ff]ailed to load (a )?(mesh|geometry)',
     r'Segmentation fault',
     r'Stack trace',
+    r'Failed to load system plugin',
+    r'\[Err\].*\[citysim::',
 ]
 # Fortress logs a Fuel URI with a colon in the model name ("DRC Practice: ...")
 # as not found, then resolves it through the Fuel client: the mesh renders.
@@ -181,11 +186,14 @@ def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
 
 
 def empty_world(name):
-    """An SDF world with citysim's systems, physics, scene and sun, and nothing in it."""
+    """An SDF world with citysim's Gazebo systems, physics, scene and sun, and nothing in it."""
     city = ET.parse(WORLDS['citysim']).getroot().find('world')
     sdf = ET.Element('sdf', version='1.8')
     world = ET.SubElement(sdf, 'world', name=name)
-    for element in city.findall('plugin') + city.findall('physics') + [
+    # Not this package's systems: TrafficLights would miss the city's stop lights.
+    systems = [p for p in city.findall('plugin')
+               if p.get('filename').startswith('ignition-gazebo-')]
+    for element in systems + city.findall('physics') + [
             city.find('scene'), city.find("light[@name='sun']")]:
         world.append(element)
     return sdf, world, city
@@ -197,10 +205,36 @@ def grey_levels(image):
     return [sum(data[i:i + 3]) / 3 for i in range(0, len(data), 3)]
 
 
+def parse_images(text):
+    """The complete images in `ign topic -e` output, as (width, height, bytes)."""
+    images = [(int(w), int(h), codecs.escape_decode(d.encode('latin-1'))[0])
+              for w, h, d in re.findall(
+                  r'width: (\d+)\s*height: (\d+)\s*(?:\w+: \S+\s*)*?data: "((?:[^"\\]|\\.)*)"',
+                  text)]
+    return [(w, h, d) for w, h, d in images if len(d) == w * h * 3]
+
+
 def save_ppm(image, path):
     """Keep an image next to the test's logs, for a look when the test fails."""
     width, height, data = image
     path.write_bytes(b'P6 %d %d 255\n' % (width, height) + data)
+
+
+def run_env(name):
+    """The environment of a test's Gazebo processes.
+
+    Its own transport partition, so that parallel runs don't hear each other,
+    and the installed package as the hook sets it up: its models on the
+    resource path, its systems on the system plugin path.
+    """
+    env = dict(os.environ)
+    env['IGN_PARTITION'] = env['GZ_PARTITION'] = f'citysim_test_{os.getpid()}_{name}'
+    for variable, paths in (('IGN_GAZEBO_RESOURCE_PATH', [MODELS]),
+                            ('IGN_GAZEBO_SYSTEM_PLUGIN_PATH',
+                             hook_paths('IGN_GAZEBO_SYSTEM_PLUGIN_PATH'))):
+        env[variable] = os.pathsep.join(
+            [str(p) for p in paths] + [p for p in [os.environ.get(variable)] if p])
+    return env
 
 
 class Run:
@@ -208,11 +242,7 @@ class Run:
 
     def __init__(self, world_sdf, world_name, tmp, timeout, on_running=None,
                  cameras=(CAMERA_TOPIC,), poses=False):
-        self.env = dict(os.environ)
-        partition = f'citysim_test_{os.getpid()}_{world_name}'
-        self.env['IGN_PARTITION'] = self.env['GZ_PARTITION'] = partition
-        self.env['IGN_GAZEBO_RESOURCE_PATH'] = os.pathsep.join(
-            [str(MODELS)] + [p for p in [os.environ.get('IGN_GAZEBO_RESOURCE_PATH')] if p])
+        self.env = run_env(world_name)
         self.tmp = Path(tmp)
         self.log_path = self.tmp / 'server.log'
         self.stats_path = self.tmp / 'stats.txt'
@@ -264,11 +294,7 @@ class Run:
 
     def images(self, camera=CAMERA_TOPIC):
         """A camera's images as (width, height, bytes)."""
-        text = self.images_paths[camera].read_text(errors='replace')
-        return [(int(w), int(h), codecs.escape_decode(d.encode('latin-1'))[0])
-                for w, h, d in re.findall(
-                    r'width: (\d+)\s*height: (\d+)\s*(?:\w+: \S+\s*)*?data: "((?:[^"\\]|\\.)*)"',
-                    text)]
+        return parse_images(self.images_paths[camera].read_text(errors='replace'))
 
     def last_position(self, model):
         """A dynamic model's last (x, y, z) on the world's dynamic_pose/info, or None."""

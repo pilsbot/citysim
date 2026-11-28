@@ -2,7 +2,9 @@
 #
 # They pin the decisions of the Fortress port (pilsbot/pilsbot_simulation#7)
 # that a load test cannot see: the physics step, the full city's sun without
-# shadows, the GUI config and that nothing of Gazebo Classic is left.
+# shadows, the GUI config and that nothing of Gazebo Classic is left. And the
+# TrafficLights system's config (pilsbot/pilsbot_simulation#8): the Classic
+# key mapping, and the environment hook that puts the system on the plugin path.
 import os
 from pathlib import Path
 import re
@@ -23,6 +25,18 @@ WORLDS = {'citysim': PKG / 'worlds' / 'simple_city.sdf',
           'citysim_block': PKG / 'worlds' / 'simple_city_block.sdf'}
 MODELS = PKG / 'models'
 FUEL = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/'
+# The Gazebo systems this package builds, by library name (lib<name>.so).
+TRAFFIC_LIGHTS = 'citysim-traffic-lights-system'
+OWN_SYSTEMS = {TRAFFIC_LIGHTS}
+
+
+def hook_paths(variable):
+    """The directories that the package's installed environment hook adds to a variable."""
+    prefix = PKG.parent.parent
+    hook = PKG / 'environment' / 'citysim.dsv'
+    return [prefix / value for kind, name, value in
+            (line.split(';', 2) for line in hook.read_text().splitlines() if line.strip())
+            if name == variable and kind.startswith('prepend')]
 
 
 def world_of(name):
@@ -87,7 +101,93 @@ def test_fortress_gui_defaults_are_those_of_the_installed_fortress():
 @pytest.mark.parametrize('name', WORLDS)
 def test_world_systems_are_fortress_systems(name):
     for plugin in world_of(name).findall('plugin'):
-        assert plugin.get('filename').startswith('ignition-gazebo-'), plugin.get('filename')
+        filename = plugin.get('filename')
+        assert filename.startswith('ignition-gazebo-') or filename in OWN_SYSTEMS, filename
+
+
+# Fortress finds a world's systems on IGN_GAZEBO_SYSTEM_PLUGIN_PATH (Garden and
+# later: GZ_SIM_SYSTEM_PLUGIN_PATH); the package's hook adds its library dir.
+@pytest.mark.parametrize('variable', ['IGN_GAZEBO_SYSTEM_PLUGIN_PATH',
+                                      'GZ_SIM_SYSTEM_PLUGIN_PATH'])
+@pytest.mark.parametrize('system', sorted(OWN_SYSTEMS))
+def test_own_systems_are_on_the_hooks_plugin_path(variable, system):
+    paths = hook_paths(variable)
+    assert [p for p in paths if (p / f'lib{system}.so').is_file()], \
+        f'lib{system}.so is in none of {variable}: {[str(p) for p in paths]}'
+
+
+# The stop lights of Classic citysim's TrafficLightsGUIPlugin config
+# (simple_city.world.erb): (key, stop light post, colour). The keys are ASCII
+# codes of lower-case letters, as Classic's keyboard plugin sent them; the
+# Fortress system also takes the KeyPublisher's Qt key codes (upper case).
+CLASSIC_TRAFFIC_LIGHT_KEYS = [
+    # Q
+    (113, 'stop_light_post_475', 'red'),
+    (113, 'stop_light_post_482', 'green'),
+    (113, 'stop_light_post_485', 'green'),
+    (113, 'stop_light_post_479', 'red'),
+    # A
+    (97, 'stop_light_post_475', 'green'),
+    (97, 'stop_light_post_482', 'red'),
+    (97, 'stop_light_post_485', 'red'),
+    (97, 'stop_light_post_479', 'green'),
+    # W
+    (119, 'stop_light_post_476', 'red'),
+    (119, 'stop_light_post_483', 'green'),
+    (119, 'stop_light_post_480', 'red'),
+    # S
+    (115, 'stop_light_post_476', 'green'),
+    (115, 'stop_light_post_483', 'red'),
+    (115, 'stop_light_post_480', 'green'),
+    # E
+    (101, 'stop_light_post_477', 'red'),
+    (101, 'stop_light_post_486', 'green'),
+    (101, 'stop_light_post_481', 'red'),
+    # D
+    (100, 'stop_light_post_477', 'green'),
+    (100, 'stop_light_post_486', 'red'),
+    (100, 'stop_light_post_481', 'green'),
+    # R
+    (114, 'stop_light_post_478', 'red'),
+    (114, 'stop_light_post_484', 'green'),
+    (114, 'stop_light_post_487', 'green'),
+    # F
+    (102, 'stop_light_post_478', 'green'),
+    (102, 'stop_light_post_484', 'red'),
+    (102, 'stop_light_post_487', 'red'),
+]
+
+
+def traffic_light_keys(name):
+    """The (key, model, colour) list of a world's TrafficLights system."""
+    plugins = [p for p in world_of(name).findall('plugin') if p.get('filename') == TRAFFIC_LIGHTS]
+    assert len(plugins) == 1, f'{len(plugins)} TrafficLights systems'
+    assert plugins[0].get('name') == 'citysim::TrafficLights'
+    return [(int(k.get('value')), k.get('model'), k.get('color'))
+            for k in plugins[0].findall('key')]
+
+
+def stop_light_posts(name):
+    return {i.findtext('name').strip() for i in world_of(name).findall('include')
+            if i.findtext('uri').strip() == FUEL + 'Stop light post'}
+
+
+def test_full_city_keeps_the_classic_traffic_light_keys():
+    assert traffic_light_keys('citysim') == CLASSIC_TRAFFIC_LIGHT_KEYS
+
+
+def test_block_has_the_classic_keys_of_its_stop_lights():
+    posts = stop_light_posts('citysim_block')
+    assert traffic_light_keys('citysim_block') == \
+        [k for k in CLASSIC_TRAFFIC_LIGHT_KEYS if k[1] in posts]
+
+
+@pytest.mark.parametrize('name', WORLDS)
+def test_traffic_lights_switch_stop_light_posts_of_the_world(name):
+    keys = traffic_light_keys(name)
+    assert keys
+    assert {model for _, model, _ in keys} <= stop_light_posts(name)
+    assert {color for _, _, color in keys} <= {'red', 'yellow', 'green'}
 
 
 @pytest.mark.parametrize('path', sdf_files(), ids=lambda p: p.relative_to(PKG).as_posix())

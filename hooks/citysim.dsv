@@ -1,2 +1,4 @@
 prepend-non-duplicate;IGN_GAZEBO_RESOURCE_PATH;share/citysim/models
 prepend-non-duplicate;GZ_SIM_RESOURCE_PATH;share/citysim/models
+prepend-non-duplicate;IGN_GAZEBO_SYSTEM_PLUGIN_PATH;lib/citysim
+prepend-non-duplicate;GZ_SIM_SYSTEM_PLUGIN_PATH;lib/citysim

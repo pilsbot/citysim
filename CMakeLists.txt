@@ -1,12 +1,35 @@
 cmake_minimum_required(VERSION 3.8)
 project(citysim)
 
-# A world package for Gazebo Fortress: worlds, models and media, no code yet.
-# The Classic plugins in plugins/ are not built; their Fortress ports are
-# pilsbot/pilsbot_simulation#8 (TrafficLights) and #9 (Bloom). LensFlare
-# waits for Harmonic (#10).
+# A world package for Gazebo Fortress: worlds, models, media and the worlds'
+# systems. TrafficLights (pilsbot/pilsbot_simulation#8) is the Fortress port
+# of Classic's TrafficLightsGUIPlugin. The Classic Bloom and LensFlare plugins
+# in plugins/ are not built: Bloom's port is #9, LensFlare waits for Harmonic
+# (#10).
 
 find_package(ament_cmake REQUIRED)
+
+# World systems, found through IGN_GAZEBO_SYSTEM_PLUGIN_PATH (hooks/citysim.dsv).
+find_package(ignition-common4 REQUIRED)
+find_package(ignition-gazebo6 REQUIRED)
+find_package(ignition-math6 REQUIRED)
+find_package(ignition-msgs8 REQUIRED)
+find_package(ignition-plugin1 REQUIRED COMPONENTS register)
+find_package(ignition-transport11 REQUIRED)
+find_package(sdformat12 REQUIRED)
+add_library(citysim-traffic-lights-system SHARED src/TrafficLights.cc)
+target_compile_features(citysim-traffic-lights-system PRIVATE cxx_std_17)
+target_compile_options(citysim-traffic-lights-system PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(citysim-traffic-lights-system
+  ignition-common4::ignition-common4
+  ignition-gazebo6::ignition-gazebo6
+  ignition-math6::ignition-math6
+  ignition-msgs8::ignition-msgs8
+  ignition-plugin1::register
+  ignition-transport11::ignition-transport11
+  sdformat12::sdformat12)
+install(TARGETS citysim-traffic-lights-system
+  LIBRARY DESTINATION lib/${PROJECT_NAME})
 
 # Source assets that nothing loads (Blender file, original terrain image).
 install(DIRECTORY models/
@@ -53,6 +76,10 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_world_load test/test_world_load.py
     ENV ${share} TIMEOUT 3600)
   set_tests_properties(test_world_load PROPERTIES LABELS "gazebo")
+  # Key presses switch the stop lights, seen by cameras (TrafficLights).
+  ament_add_pytest_test(test_traffic_lights test/test_traffic_lights.py
+    ENV ${share} TIMEOUT 900)
+  set_tests_properties(test_traffic_lights PROPERTIES LABELS "gazebo")
 endif()
 
 ament_package()
