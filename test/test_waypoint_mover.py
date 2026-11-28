@@ -15,8 +15,11 @@
 #   with it: a box on its roof falls to the ground once the car has left
 #   (no collision left behind at the start pose), and a box dropped on it
 #   at its last waypoint, spawned once it is there, lands on its roof.
-# - mover_bad: waypoint times going back; the system reports it and leaves
-#   the model where it is.
+# - Bad waypoints: the system reports them, once and naming the model, and
+#   leaves the model where it is. mover_bad: waypoint times going back;
+#   mover_no_time: a waypoint without <time>; mover_no_pose: a waypoint
+#   whose <pose> is misspelt <pse>. sdformat gives a missing element its
+#   default (time 0, the world origin) without a word.
 #
 # Needs the installed package (the system on the hook's plugin path), no
 # Fuel models. Skipped like test_world_load: without `ign`, with
@@ -47,10 +50,17 @@ CARS = {
     'mover_push': (False, [(0.0, (0.0, 0.0, 0.5, 0.0)),
                            (4.0, (8.0, 0.0, 0.5, 0.0))]),
 }
-BAD_CAR = 'mover_bad'
-BAD_CAR_POSE = (0.0, -50.0, 0.5, 0.0)
-BAD_WAYPOINTS = [(0.0, BAD_CAR_POSE), (4.0, (8.0, -50.0, 0.5, 0.0)),
-                 (2.0, (4.0, -50.0, 0.5, 0.0))]
+# name: (waypoints, what the error says). A waypoint is (time, pose) or
+# (time, pose, time tag, pose tag); a None leaves its element out.
+BAD_CARS = {
+    'mover_bad': ([(0.0, (0.0, -50.0, 0.5, 0.0)), (4.0, (8.0, -50.0, 0.5, 0.0)),
+                   (2.0, (4.0, -50.0, 0.5, 0.0))], 'must not go back'),
+    'mover_no_time': ([(0.0, (20.0, -50.0, 0.5, 0.0)), (None, (28.0, -50.0, 0.5, 0.0))],
+                      'waypoint 2 has no <time>'),
+    'mover_no_pose': ([(0.0, (40.0, -50.0, 0.5, 0.0)),
+                       (4.0, (48.0, -50.0, 0.5, 0.0), 'time', 'pse')],
+                      'waypoint 2 has no <pose>'),
+}
 # A box on mover_push's roof at the start, and one dropped on it at its
 # last waypoint once it is there.
 PROBE_HEIGHT = 0.2
@@ -133,10 +143,13 @@ def include_car(world, uri, name, loop, waypoints):
     plugin = ET.SubElement(include, 'plugin', filename=WAYPOINT_MOVER,
                            name='citysim::WaypointMover')
     ET.SubElement(plugin, 'loop').text = str(loop).lower()
-    for t, pose in waypoints:
+    for t, pose, *tags in waypoints:
+        time_tag, pose_tag = tags or ('time', 'pose')
         waypoint = ET.SubElement(plugin, 'waypoint')
-        ET.SubElement(waypoint, 'time').text = str(t)
-        ET.SubElement(waypoint, 'pose').text = pose_sdf(pose)
+        if t is not None:
+            ET.SubElement(waypoint, time_tag).text = str(t)
+        if pose is not None:
+            ET.SubElement(waypoint, pose_tag).text = pose_sdf(pose)
 
 
 def mover_world(tmp_path):
@@ -153,7 +166,8 @@ def mover_world(tmp_path):
     uri = car_model(tmp_path)
     for name, (loop, waypoints) in CARS.items():
         include_car(world, uri, name, loop, waypoints)
-    include_car(world, uri, BAD_CAR, True, BAD_WAYPOINTS)
+    for name, (waypoints, _) in BAD_CARS.items():
+        include_car(world, uri, name, True, waypoints)
     world.append(probe_model(*ROOF_PROBE, PROBE_HEIGHT))
     path = tmp_path / 'world.sdf'
     ET.ElementTree(sdf).write(path)
@@ -299,20 +313,26 @@ def test_collision_moves_with_the_car(run):
         f'{LATE_PROBE[0]} rests at {late[:3]}'
 
 
-def test_bad_waypoints_are_reported_and_the_model_stays(run):
+def names_bad_car(line):
+    return any(f'[{name}]' in line for name in BAD_CARS)
+
+
+@pytest.mark.parametrize('name', BAD_CARS)
+def test_bad_waypoints_are_reported_and_the_model_stays(run, name):
     samples, log = run
+    waypoints, message = BAD_CARS[name]
     errors = [line for line in log.splitlines()
-              if '[Err]' in line and '[citysim::WaypointMover]' in line]
+              if '[Err]' in line and '[citysim::WaypointMover]' in line and f'[{name}]' in line]
     assert len(errors) == 1, errors
-    assert BAD_CAR in errors[0]
-    pose = last_pose(samples, BAD_CAR)
+    assert message in errors[0]
+    pose = last_pose(samples, name)
     assert pose is not None
-    assert pose[:3] == pytest.approx(BAD_CAR_POSE[:3], abs=POSITION_TOLERANCE)
+    assert pose[:3] == pytest.approx(waypoints[0][1][:3], abs=POSITION_TOLERANCE)
 
 
 def test_no_other_errors(run):
     _, log = run
     errors = [line for line in log.splitlines()
               if 'Failed to load system plugin' in line or 'Segmentation fault' in line
-              or ('[Err]' in line and BAD_CAR not in line)]
+              or ('[Err]' in line and not names_bad_car(line))]
     assert errors == []
