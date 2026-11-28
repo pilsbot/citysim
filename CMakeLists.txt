@@ -10,16 +10,24 @@ project(citysim)
 find_package(ament_cmake REQUIRED)
 
 # World systems, found through IGN_GAZEBO_SYSTEM_PLUGIN_PATH (hooks/citysim.dsv).
+find_package(ignition-common4 REQUIRED)
 find_package(ignition-gazebo6 REQUIRED)
+find_package(ignition-math6 REQUIRED)
+find_package(ignition-msgs8 REQUIRED)
 find_package(ignition-plugin1 REQUIRED COMPONENTS register)
 find_package(ignition-transport11 REQUIRED)
+find_package(sdformat12 REQUIRED)
 add_library(citysim-traffic-lights-system SHARED src/TrafficLights.cc)
 target_compile_features(citysim-traffic-lights-system PRIVATE cxx_std_17)
 target_compile_options(citysim-traffic-lights-system PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(citysim-traffic-lights-system
+  ignition-common4::ignition-common4
   ignition-gazebo6::ignition-gazebo6
+  ignition-math6::ignition-math6
+  ignition-msgs8::ignition-msgs8
   ignition-plugin1::register
-  ignition-transport11::ignition-transport11)
+  ignition-transport11::ignition-transport11
+  sdformat12::sdformat12)
 install(TARGETS citysim-traffic-lights-system
   LIBRARY DESTINATION lib/${PROJECT_NAME})
 
