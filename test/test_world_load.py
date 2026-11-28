@@ -186,11 +186,14 @@ def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
 
 
 def empty_world(name):
-    """An SDF world with citysim's systems, physics, scene and sun, and nothing in it."""
+    """An SDF world with citysim's Gazebo systems, physics, scene and sun, and nothing in it."""
     city = ET.parse(WORLDS['citysim']).getroot().find('world')
     sdf = ET.Element('sdf', version='1.8')
     world = ET.SubElement(sdf, 'world', name=name)
-    for element in city.findall('plugin') + city.findall('physics') + [
+    # Not this package's systems: TrafficLights would miss the city's stop lights.
+    systems = [p for p in city.findall('plugin')
+               if p.get('filename').startswith('ignition-gazebo-')]
+    for element in systems + city.findall('physics') + [
             city.find('scene'), city.find("light[@name='sun']")]:
         world.append(element)
     return sdf, world, city

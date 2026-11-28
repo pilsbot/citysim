@@ -27,8 +27,12 @@ a point on a road: x −35, y −1.8 (road_x_3, right lane).
     ign gazebo $(ros2 pkg prefix citysim)/share/citysim/worlds/simple_city.sdf
 
 The package's environment hook adds its models to `IGN_GAZEBO_RESOURCE_PATH`
-(and `GZ_SIM_RESOURCE_PATH` for Garden and later). The build generates
-city_terrain's meshes from its heightmap (needs `python3-pil`).
+and its systems (`lib/citysim`) to `IGN_GAZEBO_SYSTEM_PLUGIN_PATH` (and the
+`GZ_SIM_*` variables for Garden and later). The build generates
+city_terrain's meshes from its heightmap (needs `python3-pil`) and builds the
+worlds' systems against Fortress (`libignition-gazebo6-dev`). With CMake 4,
+pass `--cmake-args -DCMAKE_POLICY_VERSION_MINIMUM=3.5` (Fortress's CMake
+config files declare an old minimum).
 
 **First launch:** the 54 external models (buildings, trees, cars, street
 furniture) are OpenRobotics models on [Gazebo Fuel](https://app.gazebosim.org/OpenRobotics),
@@ -39,6 +43,23 @@ full city). Nothing of them is copied into this repository.
 **Keyboard:** the GUI has the KeyPublisher plugin: key presses go to the gz
 topic `/keyboard/keypress` (Qt key codes). The robot itself is driven through
 ROS `joy`, as on the real robot.
+
+**Traffic lights:** in the GUI, a key switches a group of stop lights, as in
+Classic citysim. Q/A, W/S, E/D and R/F each flip a group between red and
+green (the block world has the stop lights of Q/A and W/S). The keys and colours are the world's `citysim::TrafficLights`
+system config:
+
+    <plugin filename="citysim-traffic-lights-system" name="citysim::TrafficLights">
+      <key value="113" model="stop_light_post_475" color="red" />
+      ...
+    </plugin>
+
+`value` is the key: ASCII as in Classic (q = 113), or the KeyPublisher's Qt
+key code (Q = 81); a lower-case letter matches its upper case. `color` (red,
+yellow, green) lights on both lights of the stop light post `model`, the
+other two colours go dark. Without the GUI:
+
+    ign topic -t /keyboard/keypress -m ignition.msgs.Int32 -p 'data: 81'
 
 ## Differences from Classic citysim
 
@@ -77,9 +98,10 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   cannot carry a model. A waypoint mover is
   [pilsbot_simulation#11](https://github.com/pilsbot/pilsbot_simulation/issues/11).
 - **Plugins:** Joy is gone (the robot uses ROS `joy`), KeyboardGUI is the
-  KeyPublisher. TrafficLights
-  ([#8](https://github.com/pilsbot/pilsbot_simulation/issues/8)) and Bloom
-  ([#9](https://github.com/pilsbot/pilsbot_simulation/issues/9)) are being
+  KeyPublisher. TrafficLights is a world system now instead of a GUI plugin
+  ([#8](https://github.com/pilsbot/pilsbot_simulation/issues/8)), with the
+  same `<key>` config; it also works headless. Bloom
+  ([#9](https://github.com/pilsbot/pilsbot_simulation/issues/9)) is being
   ported; LensFlare waits for Harmonic, which ships one
   ([#10](https://github.com/pilsbot/pilsbot_simulation/issues/10)). Their
   Classic sources in `plugins/` and `media/` are not built.
@@ -96,7 +118,8 @@ names first; the wheels of a few cars stay untextured.
 
 - `test_world_config`: the worlds' SDF without Gazebo (physics step, shadows,
   GUI, nothing of Classic left, every URI from Fuel or this package, static
-  scenery, actors).
+  scenery, actors, Classic's traffic light keys) and the environment hook's
+  system plugin path.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the
@@ -108,3 +131,7 @@ names first; the wheels of a few cars stay untextured.
   missing from the cache and Fuel is unreachable; also skipped without `ign`
   or with `PILSBOT_SKIP_GAZEBO_TESTS=1`. `--ctest-args -LE gazebo` leaves it
   out.
+- `test_traffic_lights` (label `gazebo`, about 30 s): two stop light posts in
+  front of cameras; `ign topic` presses Q (Qt code) and a (ASCII), and the
+  cameras must show the configured colour lit on both lights of each post.
+  Skipped like `test_world_load`.
