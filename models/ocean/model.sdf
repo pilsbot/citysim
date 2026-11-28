@@ -28,10 +28,11 @@
       <mesh><uri>model://ocean/mesh.dae</uri><scale>0.5 0.5 0.5</scale></mesh>
     </geometry>
     <material>
-      <script>
-        <uri>model://ocean/materials/scripts/ocean.material</uri>
-        <name>Waves_GLSL</name>
-      </script>
+      <!-- SPIKE: Classic GLSL Waves shader -> plain PBR colour (ogre2 has no OGRE1 material scripts) -->
+      <ambient>0.05 0.25 0.45 1</ambient>
+      <diffuse>0.05 0.25 0.45 1</diffuse>
+      <specular>0.6 0.6 0.6 1</specular>
+      <pbr><metal><metalness>0.0</metalness><roughness>0.15</roughness></metal></pbr>
     </material>
   </visual>
 
@@ -41,10 +42,11 @@
       <mesh><uri>model://ocean/mesh_below.dae</uri><scale>0.5 0.5 0.5</scale></mesh>
     </geometry>
     <material>
-      <script>
-        <uri>model://ocean/materials/scripts/ocean.material</uri>
-        <name>Waves_GLSL</name>
-      </script>
+      <!-- SPIKE: Classic GLSL Waves shader -> plain PBR colour (ogre2 has no OGRE1 material scripts) -->
+      <ambient>0.05 0.25 0.45 1</ambient>
+      <diffuse>0.05 0.25 0.45 1</diffuse>
+      <specular>0.6 0.6 0.6 1</specular>
+      <pbr><metal><metalness>0.0</metalness><roughness>0.15</roughness></metal></pbr>
     </material>
   </visual>
 <!--
@@ -78,10 +80,8 @@
     <pose>250 0 -3.5 0 -1.5708 0</pose>
     <geometry><plane><normal>0 0 1</normal><size>7 500</size></plane></geometry>
     <material>
-      <script>
-        <uri>model://ocean/materials/scripts/ocean.material</uri>
-        <name>Seabox</name>
-      </script>
+      <ambient>0.62 0.9 1 1</ambient>
+      <diffuse>0.62 0.9 1 1</diffuse>
     </material>
   </visual>
 
@@ -89,10 +89,8 @@
     <pose>-250 0 -3.5 0 1.5708 0</pose>
     <geometry><plane><normal>0 0 1</normal><size>7 500</size></plane></geometry>
     <material>
-      <script>
-        <uri>model://ocean/materials/scripts/ocean.material</uri>
-        <name>Seabox</name>
-      </script>
+      <ambient>0.62 0.9 1 1</ambient>
+      <diffuse>0.62 0.9 1 1</diffuse>
     </material>
   </visual>
 
@@ -100,10 +98,8 @@
     <pose>0 250 -3.5 1.5708 0 0</pose>
     <geometry><plane><normal>0 0 1</normal><size>500 7</size></plane></geometry>
     <material>
-      <script>
-        <uri>model://ocean/materials/scripts/ocean.material</uri>
-        <name>Seabox</name>
-      </script>
+      <ambient>0.62 0.9 1 1</ambient>
+      <diffuse>0.62 0.9 1 1</diffuse>
     </material>
   </visual>
 
@@ -111,10 +107,8 @@
     <pose>0 -250 -3.5 -1.5708 0 0</pose>
     <geometry><plane><normal>0 0 1</normal><size>500 7</size></plane></geometry>
     <material>
-      <script>
-        <uri>model://ocean/materials/scripts/ocean.material</uri>
-        <name>Seabox</name>
-      </script>
+      <ambient>0.62 0.9 1 1</ambient>
+      <diffuse>0.62 0.9 1 1</diffuse>
     </material>
   </visual>
 
