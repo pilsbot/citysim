@@ -36,44 +36,55 @@
         </surface>
       </collision>
 
-      <visual name="visual">
+      <!-- The heightmap city_terrain.jpg (500 m x 500 m x 75 m, centred on
+           x 40, y -20) as two meshes, generated at build time by
+           tools/heightmap_to_mesh.py: Fortress's ogre2 heightmap renders black
+           in sensor cameras. Sand on the shores, forest above 4.5 m.
+           Classic and Fortress drew the heightmap at its own heights,
+           whatever the model's pose; the world includes this model at the
+           street level, 5.01 m, for its collision plane. The pose below keeps
+           the meshes where the heightmap was: the city's plateau 1 cm below
+           the streets. -->
+      <visual name="sand">
+        <pose>0 0 -5.01 0 0 0</pose>
         <geometry>
-          <heightmap>
-            <use_terrain_paging>false</use_terrain_paging>
-
-            <texture>
-              <diffuse>model://ocean/materials/textures/soil_sand_0045_01.jpg</diffuse>
-              <normal>model://city_terrain/materials/textures/flat_normal.png</normal>
-              <size>10</size>
-            </texture>
-
-            <blend>
-              <min_height>0</min_height>
-              <fade_dist>1.5</fade_dist>
-            </blend>
-
-            <texture>
-              <diffuse>model://ocean/materials/textures/soil_sand_0045_01.jpg</diffuse>
-              <normal>model://city_terrain/materials/textures/flat_normal.png</normal>
-              <size>10</size>
-            </texture>
-
-            <blend>
-              <min_height>2.5</min_height>
-              <fade_dist>5</fade_dist>
-            </blend>
-
-            <texture>
-              <diffuse>model://city_terrain/materials/textures/forest.jpg</diffuse>
-              <normal>model://city_terrain/materials/textures/flat_normal.png</normal>
-              <size>10</size>
-            </texture>
-
-            <uri>model://city_terrain/materials/textures/city_terrain.jpg</uri>
-            <size>500 500 75</size>
-            <pos>40 -20 0</pos>
-          </heightmap>
+          <mesh>
+            <uri>model://city_terrain/meshes/terrain_sand.obj</uri>
+          </mesh>
         </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://ocean/materials/textures/soil_sand_0045_01.jpg</albedo_map>
+              <metalness>0</metalness>
+              <roughness>1</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <visual name="forest">
+        <pose>0 0 -5.01 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://city_terrain/meshes/terrain_forest.obj</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://city_terrain/materials/textures/forest.jpg</albedo_map>
+              <metalness>0</metalness>
+              <roughness>1</roughness>
+            </metal>
+          </pbr>
+        </material>
       </visual>
 
     </link>

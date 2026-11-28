@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!-- The Fuel model Dumpster colours its mesh with an OGRE material script,
+     which ogre2 does not render: the model is black in every camera. The
+     same mesh and collision from Fuel, its diffuse texture as a PBR albedo
+     map. -->
+<sdf version="1.9">
+  <model name="dumpster">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <mesh>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster/3/files/meshes/dumpster.dae</uri>
+            <scale>1.5 1.5 1.5</scale>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster/3/files/meshes/dumpster.dae</uri>
+            <scale>1.5 1.5 1.5</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster/3/files/materials/textures/Dumpster_Diffuse.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.8</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

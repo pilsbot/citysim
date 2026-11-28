@@ -1,8 +1,28 @@
 <?xml version="1.0"?>
+<!-- The Fuel model's own SDF names its mesh by a URI with a colon in the
+     model name ("drc practice: white jersey barrier"), which Fortress cannot
+     resolve: the barrier loads without visual and collision. Visual from
+     Fuel by the model's exact name, which resolves; collision a box of the
+     mesh's size (0.61 m x 1.80 m x 1.05 m). -->
 <sdf version="1.9">
   <model name="drc_practice_white_jersey_barrier">
-    <include merge="true">
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/DRC Practice: White Jersey Barrier</uri>
-    </include>
+    <static>true</static>
+    <link name="link">
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/DRC Practice: White Jersey Barrier/3/files/meshes/jersey_barrier.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="collision">
+        <pose>0 -0.031 0.525 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.608 1.801 1.05</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
   </model>
 </sdf>

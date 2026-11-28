@@ -1,22 +1,30 @@
 #!/usr/bin/env python3
-"""SPIKE (pilsbot_simulation#4): convert the generated Classic simple_city.world to Fortress SDF.
+"""Convert the generated Classic simple_city.world to Fortress SDF.
 
-Usage: classic_to_fortress.py <in.world> <fuel_models.json> <out.sdf> [--crop x0 y0 x1 y1]
-                              [--step seconds]
+Written in the spike (pilsbot/pilsbot_simulation#4), used once for the port
+(pilsbot/pilsbot_simulation#7): the .sdf worlds are the source from then on.
+
+Usage: classic_to_fortress.py <in.world> <fuel_models.json> <out.sdf> --name <world name>
+                              [--crop x0 y0 x1 y1] [--step seconds] [--no-shadows]
 
 What it changes (every Classic-only element found in the generated world):
   - Classic plugins (Joy, KeyboardGUI, TrafficLightsGUI, Bloom/LensFlare on
     the 'shaderbox') are removed; the Fortress ports replace them later.
   - Fortress world systems (physics, user commands, scene broadcaster,
-    sensors with ogre2) are added. Physics step: --step (default 1 ms as
-    worlds/flat.sdf). The full city costs DART ~7 ms of wall time per step
+    sensors with ogre2) are added. Physics step: --step (default 2 ms as
+    Classic citysim). The full city costs DART ~7 ms of wall time per step
     whatever the step size, so the step size sets the real-time factor.
+  - --no-shadows: the sun casts no shadows (+8 % real-time factor with the
+    robot's cameras in the full city).
+  - A <gui>: Fortress's default GUI plugins plus the KeyPublisher (keyboard
+    to /keyboard/keypress), replacing Classic's Joy and KeyboardGUI.
   - <include> model://X -> Fuel URI of the OpenRobotics model (54 models);
-    city_terrain, ocean and actor stay model:// (this package).
+    city_terrain, ocean, actor and the wrapper models stay model:// (this
+    package).
   - <road> (Classic-only, not rendered by Fortress) -> static box visuals,
     no collision (as in Classic: roads were visual only).
   - OGRE material scripts -> plain colours / PBR albedo maps.
-  - The gas station 'oldModel' (mesh + script) -> a Fuel <include>.
+  - The gas station 'oldModel' (mesh + script) -> an <include>.
   - --crop keeps only what lies in the box (actors by their first waypoint).
 """
 import json
@@ -25,7 +33,12 @@ import sys
 import xml.etree.ElementTree as ET
 
 FUEL = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/'
-LOCAL = {'city_terrain', 'ocean', 'actor', 'powerplant'}  # powerplant: visual-only wrapper
+# This package's models. powerplant: visual only; the jersey barrier: a Fuel
+# mesh and a box collision; houses, fast food, gas station, dumpster and stop
+# sign: Fuel meshes with PBR textures instead of OGRE material scripts, which
+# render black on ogre2 (see their model.sdf).
+LOCAL = {'city_terrain', 'ocean', 'actor', 'powerplant', 'drc_practice_orange_jersey_barrier',
+         'house_1', 'house_2', 'house_3', 'fast_food', 'gas_station', 'dumpster', 'stop_sign'}
 ACTOR_HIP_Z = 1.0
 ASPHALT = FUEL + 'Asphalt Plane/3/files/materials/textures/tarmac.png'
 
@@ -66,6 +79,94 @@ def in_crop(xy, crop):
     return crop[0] <= xy[0] <= crop[2] and crop[1] <= xy[1] <= crop[3]
 
 
+# Fortress's default GUI (ign-gazebo6 gui/gui.config) plus the KeyPublisher:
+# a world's <gui> replaces the default config.
+GUI = '''
+<gui fullscreen="0">
+  <plugin filename="MinimalScene" name="3D View">
+    <ignition-gui>
+      <title>3D View</title>
+      <property type="bool" key="showTitleBar">false</property>
+      <property type="string" key="state">docked</property>
+    </ignition-gui>
+    <engine>ogre2</engine>
+    <scene>scene</scene>
+    <ambient_light>0.4 0.4 0.4</ambient_light>
+    <background_color>0.8 0.8 0.8</background_color>
+    <camera_pose>-60 -1.8 15 0 0.35 0</camera_pose>
+  </plugin>
+  {floating}
+  <plugin filename="WorldControl" name="World control">
+    <ignition-gui>
+      <title>World control</title>
+      <property type="bool" key="showTitleBar">false</property>
+      <property type="bool" key="resizable">false</property>
+      <property type="double" key="height">72</property>
+      <property type="double" key="width">121</property>
+      <property type="double" key="z">1</property>
+      <property type="string" key="state">floating</property>
+      <anchors target="3D View">
+        <line own="left" target="left"/>
+        <line own="bottom" target="bottom"/>
+      </anchors>
+    </ignition-gui>
+    <play_pause>true</play_pause>
+    <step>true</step>
+    <start_paused>true</start_paused>
+    <use_event>true</use_event>
+  </plugin>
+  <plugin filename="WorldStats" name="World stats">
+    <ignition-gui>
+      <title>World stats</title>
+      <property type="bool" key="showTitleBar">false</property>
+      <property type="bool" key="resizable">false</property>
+      <property type="double" key="height">110</property>
+      <property type="double" key="width">290</property>
+      <property type="double" key="z">1</property>
+      <property type="string" key="state">floating</property>
+      <anchors target="3D View">
+        <line own="right" target="right"/>
+        <line own="bottom" target="bottom"/>
+      </anchors>
+    </ignition-gui>
+    <sim_time>true</sim_time>
+    <real_time>true</real_time>
+    <real_time_factor>true</real_time_factor>
+    <iterations>true</iterations>
+  </plugin>
+  <plugin filename="ComponentInspector" name="Component inspector">
+    <ignition-gui>
+      <property type="bool" key="showTitleBar">false</property>
+      <property type="string" key="state">docked</property>
+    </ignition-gui>
+  </plugin>
+  <plugin filename="EntityTree" name="Entity tree">
+    <ignition-gui>
+      <property type="bool" key="showTitleBar">false</property>
+      <property type="string" key="state">docked</property>
+    </ignition-gui>
+  </plugin>
+</gui>'''
+# Invisible helpers of the 3D view, and the KeyPublisher.
+FLOATING = [
+    'EntityContextMenuPlugin', 'GzSceneManager', 'InteractiveViewControl', 'CameraTracking',
+    'MarkerManager', 'SelectEntities', 'Spawn', 'VisualizationCapabilities', 'KeyPublisher']
+
+
+def gui():
+    floating = ''.join(f'''
+  <plugin filename="{name}" name="{name}">
+    <ignition-gui>
+      <property key="resizable" type="bool">false</property>
+      <property key="width" type="double">5</property>
+      <property key="height" type="double">5</property>
+      <property key="state" type="string">floating</property>
+      <property key="showTitleBar" type="bool">false</property>
+    </ignition-gui>
+  </plugin>''' for name in FLOATING)
+    return ET.fromstring(GUI.replace('{floating}', floating))
+
+
 def road_to_model(road, world, idx):
     width = float(road.find('width').text)
     pts = [[float(v) for v in p.text.split()] for p in road.findall('point')]
@@ -90,7 +191,8 @@ def road_to_model(road, world, idx):
 def main():
     src, fuel_json, out = sys.argv[1:4]
     crop = None
-    step = '0.001'
+    step = '0.002'
+    name = sys.argv[sys.argv.index('--name') + 1]
     if '--step' in sys.argv:
         step = sys.argv[sys.argv.index('--step') + 1]
     if '--crop' in sys.argv:
@@ -101,7 +203,7 @@ def main():
     sdf = tree.getroot()
     sdf.set('version', '1.8')
     world = sdf.find('world')
-    world.set('name', 'citysim')
+    world.set('name', name)
     stats = {}
 
     def count(k):
@@ -116,10 +218,10 @@ def main():
             world.remove(e)
             count('removed shaderbox (Bloom/LensFlare host)')
 
-    # physics: Fortress default engine (DART), 1 ms as worlds/flat.sdf
+    # physics: Fortress default engine (DART)
     phys = world.find('physics')
     world.remove(phys)
-    phys = ET.Element('physics', name='1ms', type='ignored')
+    phys = ET.Element('physics', name=f'{float(step) * 1000:g}ms', type='ignored')
     sub(phys, 'max_step_size', step)
     sub(phys, 'real_time_factor', '1.0')
     insert_at = 0
@@ -130,6 +232,11 @@ def main():
         world.insert(insert_at, p)
         insert_at += 1
     world.insert(insert_at, phys)
+    world.insert(insert_at + 1, gui())
+
+    if '--no-shadows' in sys.argv:
+        world.find("light[@name='sun']/cast_shadows").text = 'false'
+        count('sun: no shadows')
 
     scene = world.find('scene')
     sky = scene.find('sky')
@@ -197,9 +304,9 @@ def main():
             inc = ET.Element('include')
             sub(inc, 'name', name)
             sub(inc, 'pose', m.find('pose').text)
-            sub(inc, 'uri', FUEL + fuel['gas_station'])
+            sub(inc, 'uri', 'model://gas_station')
             world.insert(idx, inc)
-            count('gas_station oldModel -> fuel include')
+            count('gas_station oldModel -> include')
             continue
         for vis in m.iter('visual'):
             mat = vis.find('material')
@@ -218,8 +325,8 @@ def main():
         inner = a.find('include')
         if inner is not None:
             # Classic animates models (here: 8 moving cars) as actors; Fortress
-            # actors are skinned meshes only. SPIKE: a static car at the start
-            # pose; the port needs a small waypoint-mover system.
+            # actors are skinned meshes only. A static car at the start pose
+            # until a waypoint mover moves it (pilsbot/pilsbot_simulation#11).
             idx = list(world).index(a)
             world.remove(a)
             ap, ip = pose_of(a), pose_of(inner)
@@ -270,8 +377,9 @@ def main():
 
     ET.indent(tree, '  ')
     with open(out, 'wb') as f:
-        f.write(b'<?xml version="1.0" ?>\n<!-- Generated by tools/classic_to_fortress.py from '
-                b'simple_city.world (SPIKE pilsbot_simulation#4). -->\n')
+        f.write(b'<?xml version="1.0" ?>\n<!-- Converted from the Classic simple_city.world by '
+                b'tools/classic_to_fortress.py (in the git history).\n     This file is the '
+                b'source now: edit it directly. -->\n')
         tree.write(f, encoding='utf-8', xml_declaration=False)
     for k, v in sorted(stats.items()):
         print(f'{v:5d}  {k}')

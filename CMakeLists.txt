@@ -17,6 +17,21 @@ install(DIRECTORY worlds/
   DESTINATION share/${PROJECT_NAME}/worlds
   FILES_MATCHING PATTERN "*.sdf")
 
+# city_terrain's visual: meshes of its heightmap (ogre2's heightmap renders
+# black in sensor cameras), generated here rather than kept in git (7 MB).
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(terrain_dir ${CMAKE_CURRENT_BINARY_DIR}/city_terrain_meshes)
+set(terrain_meshes ${terrain_dir}/terrain_sand.obj ${terrain_dir}/terrain_forest.obj)
+set(heightmap ${CMAKE_CURRENT_SOURCE_DIR}/models/city_terrain/materials/textures/city_terrain.jpg)
+add_custom_command(
+  OUTPUT ${terrain_meshes}
+  COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/heightmap_to_mesh.py
+    ${heightmap} ${terrain_dir}
+  DEPENDS tools/heightmap_to_mesh.py ${heightmap}
+  COMMENT "Generating city_terrain's meshes from its heightmap")
+add_custom_target(city_terrain_meshes ALL DEPENDS ${terrain_meshes})
+install(FILES ${terrain_meshes} DESTINATION share/${PROJECT_NAME}/models/city_terrain/meshes)
+
 # model://city_terrain, model://ocean, model://actor and the wrapper models.
 # Fortress reads IGN_GAZEBO_RESOURCE_PATH, Garden and later GZ_SIM_RESOURCE_PATH.
 ament_environment_hooks(hooks/citysim.dsv)
