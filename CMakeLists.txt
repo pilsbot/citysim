@@ -21,4 +21,20 @@ install(DIRECTORY worlds/
 # Fortress reads IGN_GAZEBO_RESOURCE_PATH, Garden and later GZ_SIM_RESOURCE_PATH.
 ament_environment_hooks(hooks/citysim.dsv)
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_flake8 REQUIRED)
+  ament_flake8()
+
+  find_package(ament_cmake_pytest REQUIRED)
+  # The tests read the installed worlds and models.
+  set(share "CITYSIM_SHARE=${CMAKE_INSTALL_PREFIX}/share/${PROJECT_NAME}")
+  ament_add_pytest_test(test_world_config test/test_world_config.py ENV ${share})
+  # Headless Gazebo runs with cameras, minutes on integrated graphics (the
+  # first run downloads the Fuel models). Label "gazebo":
+  # `colcon test --ctest-args -LE gazebo` leaves them out.
+  ament_add_pytest_test(test_world_load test/test_world_load.py
+    ENV ${share} TIMEOUT 2400)
+  set_tests_properties(test_world_load PROPERTIES LABELS "gazebo")
+endif()
+
 ament_package()
