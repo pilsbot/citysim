@@ -439,8 +439,9 @@ def test_world_loads_and_runs_with_a_camera(name, tmp_path):
     assert len(fixes) >= MIN_NAVSAT_FIXES, f'{len(fixes)} NavSat fixes\n{run.tail()}'
     lat, lon, altitude = fixes[-1]
     expected_lat, expected_lon = enu_to_lat_lon(position[0], position[1])
-    # 1e-7 degrees: about a centimetre north, 7 mm east.
-    assert (lat, lon) == pytest.approx((expected_lat, expected_lon), abs=1e-7), \
+    # 5e-8 degrees: about 6 mm north, 3 mm east (measured: 1e-9 degrees, a
+    # tenth of a millimetre, in both worlds).
+    assert (lat, lon) == pytest.approx((expected_lat, expected_lon), abs=5e-8), \
         f'fix {lat, lon} for the probe at {position}'
     assert altitude == pytest.approx(BREMEN_MARKTPLATZ['elevation'] + position[2], abs=0.01)
     # The IMU system runs: the probe at rest measures gravity, upwards.

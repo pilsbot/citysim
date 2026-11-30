@@ -231,7 +231,7 @@ names first; the wheels of a few cars stay untextured.
   publishes, every model is in the running world, a box dropped at the
   robot's spawn point rests on the street (5.01 m), a NavSat sensor on the
   box reports the Bremen origin plus the box's offset east and north (within
-  1e-7°, about a centimetre) and its IMU measures gravity, and the log has no SDF
+  5e-8°, about 6 mm) and its IMU measures gravity, and the log has no SDF
   error or unresolved model or mesh. Fortress exits 0 on SDF errors, and some
   failures only show once a camera renders, so the exit code is not enough.
   Two render checks: the terrain is lit, and every model of this package
