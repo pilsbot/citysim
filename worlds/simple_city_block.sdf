@@ -47,13 +47,10 @@
     <physics name="4ms" type="ignored">
       <max_step_size>0.004</max_step_size>
       <real_time_factor>1.0</real_time_factor>
-      <!-- Bullet's collision detection instead of DART's default (ODE's):
-           the city has hundreds of static collision objects, and with ODE's
-           they cost most of the step. Empty simple_city, 2 ms step: RTF
-           0.67 with ode, 0.92 with bullet (README, Fortress port). -->
-      <dart>
-        <collision_detector>bullet</collision_detector>
-      </dart>
+      <!-- DART's default collision detector (ODE's), not Bullet's: with
+           Bullet's the robot's wheels slip, the robot drove 28-42 % less
+           than odometry at 4 ms (README, Fortress port;
+           pilsbot/pilsbot_simulation#24). -->
     </physics>
     <gui fullscreen="0">
       <plugin filename="MinimalScene" name="3D View">

@@ -195,9 +195,9 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   alone are ~340 of them, and DART checks every collision object on every
   step. The Fuel pine and oak trees collide with their whole visual mesh,
   foliage included; the wrapper models `pine_tree` and `oak_tree` have the
-  same visuals and a cylinder around the trunk as collision. Both worlds use
-  Bullet's collision detection instead of DART's default (ODE's). Empty
-  `simple_city`, real-time factor (mean of 3 runs, 8-core desktop):
+  same visuals and a cylinder around the trunk as collision. Empty
+  `simple_city`, 2 ms step, real-time factor (mean of 3 runs, 8-core
+  desktop):
 
   | collision detector | Fuel trees | trunk cylinders |
   |---|---|---|
@@ -207,6 +207,20 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   With ode, it reaches 0.95 without the trees and 0.98 without the physics
   system (single runs).
 
+  **Both worlds keep DART's default collision detector (ODE's)**, although
+  Bullet's is faster in the empty city: with Bullet's, the robot's wheel
+  cylinders slip on the ground plane
+  ([#24](https://github.com/pilsbot/pilsbot_simulation/issues/24)). 20 m
+  driven by odometry at 1 m/s, the robot actually drove 28-42 % less at
+  4 ms, 26 % less at 3 ms, 8-22 % less at 2 ms, and its odometry yaw drifted
+  against the truth; with ode, within 0.01 % and 0.2 deg on a 206 deg turn.
+  With the robot driving at 4 ms, the detector is a small part of the step:
+  ode costs nothing in `simple_city_block` and 5-10 % of the real-time
+  factor in `simple_city` with the robot's cameras (shared 4-core laptop:
+  0.30-0.33 against 0.34). Fortress's dartsim reads no other contact setting
+  from `<physics>` than the detector and the solver type (dantzig, pgs; pgs
+  does not stop the slip).
+
   **The step is 4 ms**, twice Classic's. Most of a step's cost does not
   depend on its length, and much of it is not physics: Fortress's
   `SimulationRunner::ProcessRecreateEntitiesRemove` scans every entity at
@@ -215,7 +229,9 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   more the more entities the world has: in the full city about 1.7 ms per
   step, on a flat world 0.2 ms. pilsbot's `sim.launch.py world:=citysim`
   (robot, controllers, no cameras) ran at RTF 0.58 with a 2 ms step and at
-  real time with 4 ms; with its cameras, 0.43 and 0.63.
+  real time with 4 ms; with its cameras, 0.43 and 0.63. These four numbers
+  were measured with Bullet's collision detector, which the worlds no longer
+  use; for the cost of the shipped detector see the paragraph above.
 - **Actors:** waypoints are world poses with the skin's hip height (Fortress
   composes an actor's `<pose>` with its waypoints), no trajectory lasts 0 s
   (stalls the render thread), and the skins carry the walking animation
@@ -248,13 +264,14 @@ by bare name first, then find them next to the mesh.
     colcon test --packages-select citysim
     colcon test-result --verbose
 
-- `test_world_config`: the worlds' SDF without Gazebo (physics step, shadows,
-  GUI, nothing of Classic left, every URI from Fuel or this package, static
-  scenery, actors, Classic's traffic light keys, Bloom with Classic's weights
-  for the sensors and the GUI, the moving cars' Classic trajectories, the
-  Bremen origin in ENU, the NavSat and IMU systems) and the environment hook's
-  system and GUI plugin paths; also the ENU to latitude and longitude
-  conversion that `test_world_load` checks the NavSat fixes with.
+- `test_world_config`: the worlds' SDF without Gazebo (physics step,
+  collision detector, shadows, GUI, nothing of Classic left, every URI from
+  Fuel or this package, static scenery, actors, Classic's traffic light keys,
+  Bloom with Classic's weights for the sensors and the GUI, the moving cars'
+  Classic trajectories, the Bremen origin in ENU, the NavSat and IMU systems)
+  and the environment hook's system and GUI plugin paths; also the ENU to
+  latitude and longitude conversion that `test_world_load` checks the NavSat
+  fixes with.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the
