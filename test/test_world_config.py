@@ -12,6 +12,8 @@
 # each of Classic's 8 car actors, with its trajectory.
 # Localisation (pilsbot/pilsbot_simulation#20): both worlds at the Bremen
 # origin, with the NavSat and IMU systems for the robot's GNSS and IMU.
+# And the ENU to WGS84 conversion that test_world_load checks the NavSat
+# fixes with, here so that it runs without Gazebo.
 import math
 import os
 from pathlib import Path
@@ -52,6 +54,23 @@ BREMEN_MARKTPLATZ = {'latitude_deg': 53.0758, 'longitude_deg': 8.8072, 'elevatio
 # The Fortress systems that the robot's sensors need, by library name.
 NAVSAT = ('ignition-gazebo-navsat-system', 'ignition::gazebo::systems::NavSat')
 IMU = ('ignition-gazebo-imu-system', 'ignition::gazebo::systems::Imu')
+# WGS84: semi-major axis [m] and first eccentricity squared.
+WGS84_A = 6378137.0
+WGS84_E2 = 6.69437999014e-3
+
+
+def enu_to_lat_lon(x, y, origin=BREMEN_MARKTPLATZ):
+    """Latitude and longitude [deg] of a point x east, y north [m] of the origin.
+
+    WGS84's meridian and prime vertical radii at the origin: within a
+    millimetre over the few hundred metres of the city.
+    """
+    lat = math.radians(origin['latitude_deg'])
+    w = 1 - WGS84_E2 * math.sin(lat) ** 2
+    meridian = WGS84_A * (1 - WGS84_E2) / w ** 1.5
+    prime_vertical = WGS84_A / w ** 0.5
+    return (origin['latitude_deg'] + math.degrees(y / meridian),
+            origin['longitude_deg'] + math.degrees(x / (prime_vertical * math.cos(lat))))
 
 
 def hook_paths(variable):
@@ -95,6 +114,16 @@ def test_world_is_at_bremen_marktplatz_in_enu(name):
     assert values.pop('world_frame_orientation') == 'ENU'
     assert float(values.pop('heading_deg')) == 0
     assert {k: float(v) for k, v in values.items()} == pytest.approx(BREMEN_MARKTPLATZ)
+
+
+def test_enu_to_lat_lon_at_bremen():
+    # Reference: the exact local tangent plane (ENU offset added in ECEF,
+    # converted back to WGS84), as Gazebo's SphericalCoordinates computes it.
+    # 1e-8 degrees: about a millimetre.
+    assert enu_to_lat_lon(0, 0) == (53.0758, 8.8072)
+    assert enu_to_lat_lon(0, 100) == pytest.approx((53.076698572, 8.8072), abs=1e-8)
+    assert enu_to_lat_lon(100, 0) == pytest.approx((53.075799991, 8.808692101), abs=1e-8)
+    assert enu_to_lat_lon(-35, -1.8) == pytest.approx((53.075783825, 8.806677765), abs=1e-8)
 
 
 @pytest.mark.parametrize('system', [NAVSAT, IMU], ids=lambda s: s[0])

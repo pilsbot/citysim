@@ -224,7 +224,8 @@ names first; the wheels of a few cars stay untextured.
   scenery, actors, Classic's traffic light keys, Bloom with Classic's weights
   for the sensors and the GUI, the moving cars' Classic trajectories, the
   Bremen origin in ENU, the NavSat and IMU systems) and the environment hook's
-  system and GUI plugin paths.
+  system and GUI plugin paths; also the ENU to latitude and longitude
+  conversion that `test_world_load` checks the NavSat fixes with.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the

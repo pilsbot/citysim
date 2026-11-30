@@ -25,7 +25,6 @@
 # PILSBOT_SKIP_GAZEBO_TESTS=1; `colcon test --ctest-args -LE gazebo` leaves
 # them out as well.
 import codecs
-import math
 import os
 from pathlib import Path
 import re
@@ -38,7 +37,7 @@ import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 import pytest
-from test_world_config import BREMEN_MARKTPLATZ, hook_paths
+from test_world_config import BREMEN_MARKTPLATZ, enu_to_lat_lon, hook_paths
 
 
 def installed_share():
@@ -70,9 +69,6 @@ IMU_TOPIC = 'citysim_test/imu'
 MIN_NAVSAT_FIXES = 3
 MIN_IMU_SAMPLES = 20
 GRAVITY = 9.8
-# WGS84: semi-major axis [m] and first eccentricity squared.
-WGS84_A = 6378137.0
-WGS84_E2 = 6.69437999014e-3
 
 # A broken world: SDF errors (sdformat), an include or a mesh that does not
 # resolve, a failed Fuel download, a crash, a system that does not load or
@@ -206,20 +202,6 @@ def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
     </sensor>
   </link>
 </model>''')
-
-
-def enu_to_lat_lon(x, y, origin=BREMEN_MARKTPLATZ):
-    """Latitude and longitude [deg] of a point x east, y north [m] of the origin.
-
-    WGS84's meridian and prime vertical radii at the origin: within a
-    millimetre over the few hundred metres of the city.
-    """
-    lat = math.radians(origin['latitude_deg'])
-    w = 1 - WGS84_E2 * math.sin(lat) ** 2
-    meridian = WGS84_A * (1 - WGS84_E2) / w ** 1.5
-    prime_vertical = WGS84_A / w ** 0.5
-    return (origin['latitude_deg'] + math.degrees(y / meridian),
-            origin['longitude_deg'] + math.degrees(x / (prime_vertical * math.cos(lat))))
 
 
 def empty_world(name):
@@ -399,16 +381,6 @@ def parse_imu_accelerations(text):
     return [tuple(float(v or 0) for v in found) for found in re.findall(
         r'linear_acceleration \{\s*(?:x: (\S+)\s*)?(?:y: (\S+)\s*)?(?:z: (\S+)\s*)?\}',
         text)]
-
-
-def test_enu_to_lat_lon_at_bremen():
-    # Reference: the exact local tangent plane (ENU offset added in ECEF,
-    # converted back to WGS84), as Gazebo's SphericalCoordinates computes it.
-    # 1e-8 degrees: about a millimetre.
-    assert enu_to_lat_lon(0, 0) == (53.0758, 8.8072)
-    assert enu_to_lat_lon(0, 100) == pytest.approx((53.076698572, 8.8072), abs=1e-8)
-    assert enu_to_lat_lon(100, 0) == pytest.approx((53.075799991, 8.808692101), abs=1e-8)
-    assert enu_to_lat_lon(-35, -1.8) == pytest.approx((53.075783825, 8.806677765), abs=1e-8)
 
 
 def test_missing_fuel_models_include_those_of_cached_fuel_models(tmp_path, monkeypatch):
