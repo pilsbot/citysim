@@ -195,9 +195,9 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   alone are ~340 of them, and DART checks every collision object on every
   step. The Fuel pine and oak trees collide with their whole visual mesh,
   foliage included; the wrapper models `pine_tree` and `oak_tree` have the
-  same visuals and a cylinder around the trunk as collision. Both worlds use
-  Bullet's collision detection instead of DART's default (ODE's). Empty
-  `simple_city`, real-time factor (mean of 3 runs, 8-core desktop):
+  same visuals and a cylinder around the trunk as collision. Empty
+  `simple_city`, 2 ms step, real-time factor (mean of 3 runs, 8-core
+  desktop):
 
   | collision detector | Fuel trees | trunk cylinders |
   |---|---|---|
@@ -206,6 +206,20 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
 
   With ode, it reaches 0.95 without the trees and 0.98 without the physics
   system (single runs).
+
+  **Both worlds keep DART's default collision detector (ODE's)**, although
+  Bullet's is faster in the empty city: with Bullet's, the robot's wheel
+  cylinders slip on the ground plane
+  ([#24](https://github.com/pilsbot/pilsbot_simulation/issues/24)). 20 m
+  driven by odometry at 1 m/s, the robot actually drove 28-42 % less at
+  4 ms, 26 % less at 3 ms, 8-22 % less at 2 ms, and its odometry yaw drifted
+  against the truth; with ode, within 0.01 % and 0.2 deg on a 206 deg turn.
+  With the robot driving at 4 ms, the detector is a small part of the step:
+  ode costs nothing in `simple_city_block` and 5-10 % of the real-time
+  factor in `simple_city` with the robot's cameras (shared 4-core laptop:
+  0.30-0.33 against 0.34). Fortress's dartsim reads no other contact setting
+  from `<physics>` than the detector and the solver type (dantzig, pgs; pgs
+  does not stop the slip).
 
   **The step is 4 ms**, twice Classic's. Most of a step's cost does not
   depend on its length, and much of it is not physics: Fortress's
