@@ -1,0 +1,3316 @@
+<?xml version="1.0"?>
+<!-- Generated from simple_city_block.sdf by tools/merge_static_models.py: its static models
+     folded into the model static_scenery (README, Fortress port). Edit simple_city_block.sdf
+     and run the tool again; test_world_config checks that this file is up to date. -->
+<sdf version="1.8">
+  <world name="citysim_block">
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics" />
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands" />
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster" />
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="citysim-traffic-lights-system" name="citysim::TrafficLights">
+      <key value="113" model="stop_light_post_475" color="red" />
+      <key value="113" model="stop_light_post_482" color="green" />
+      <key value="113" model="stop_light_post_485" color="green" />
+      <key value="113" model="stop_light_post_479" color="red" />
+      <key value="97" model="stop_light_post_475" color="green" />
+      <key value="97" model="stop_light_post_482" color="red" />
+      <key value="97" model="stop_light_post_485" color="red" />
+      <key value="97" model="stop_light_post_479" color="green" />
+      <key value="119" model="stop_light_post_476" color="red" />
+      <key value="119" model="stop_light_post_483" color="green" />
+      <key value="119" model="stop_light_post_480" color="red" />
+      <key value="115" model="stop_light_post_476" color="green" />
+      <key value="115" model="stop_light_post_483" color="red" />
+      <key value="115" model="stop_light_post_480" color="green" />
+    </plugin>
+    <plugin filename="citysim-bloom-system" name="citysim::Bloom">
+      <original_image_weight>1.0</original_image_weight>
+      <blur_weight>0.2</blur_weight>
+    </plugin>
+    <physics name="4ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <dart>
+        <collision_detector>bullet</collision_detector>
+      </dart>
+    </physics>
+    <gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <ignition-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.4 0.4 0.4</ambient_light>
+        <background_color>0.8 0.8 0.8</background_color>
+        <camera_pose>-60 -1.8 15 0 0.35 0</camera_pose>
+      </plugin>
+      <plugin filename="EntityContextMenuPlugin" name="EntityContextMenuPlugin">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="GzSceneManager" name="GzSceneManager">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="InteractiveViewControl">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="CameraTracking">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="MarkerManager" name="MarkerManager">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="SelectEntities" name="SelectEntities">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="Spawn" name="Spawn">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="VisualizationCapabilities" name="VisualizationCapabilities">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="KeyPublisher" name="KeyPublisher">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="CitysimBloom" name="Bloom">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+        <original_image_weight>1.0</original_image_weight>
+        <blur_weight>0.2</blur_weight>
+      </plugin>
+      <plugin filename="WorldControl" name="World control">
+        <ignition-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="width">121</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </ignition-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>true</start_paused>
+        <use_event>true</use_event>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <ignition-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </ignition-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+      <plugin filename="Shapes" name="Shapes">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">0</property>
+          <property key="y" type="double">0</property>
+          <property key="width" type="double">250</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#666666</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="Lights" name="Lights">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">250</property>
+          <property key="y" type="double">0</property>
+          <property key="width" type="double">150</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#666666</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="TransformControl" name="Transform control">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">0</property>
+          <property key="y" type="double">50</property>
+          <property key="width" type="double">250</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#777777</property>
+        </ignition-gui>
+        <legacy>false</legacy>
+      </plugin>
+      <plugin filename="Screenshot" name="Screenshot">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">250</property>
+          <property key="y" type="double">50</property>
+          <property key="width" type="double">50</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#777777</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="CopyPaste" name="CopyPaste">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">300</property>
+          <property key="y" type="double">50</property>
+          <property key="width" type="double">100</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#777777</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="ComponentInspector" name="Component inspector">
+        <ignition-gui>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree">
+        <ignition-gui>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+      </plugin>
+    </gui>
+    <scene>
+      <grid>false</grid>
+      <origin_visual>false</origin_visual>
+      <ambient>0.592 0.624 0.635 1</ambient>
+      <background>0.35 0.35 0.35 1.0</background>
+    </scene>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>0</latitude_deg>
+      <longitude_deg>0</longitude_deg>
+      <elevation>0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <light type="directional" name="sun">
+      <pose>0 0 1000 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.5 0.5 0.5 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.4</direction>
+    </light>
+    <model name="static_scenery">
+      <static>true</static>
+      <link name="link">
+        <collision name="city_terrain_1__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 500</size>
+            </plane>
+          </geometry>
+          <surface>
+            <contact>
+              <ode>
+                <kp>1e+06</kp>
+                <kd>100</kd>
+                <max_vel>1</max_vel>
+                <min_depth>0</min_depth>
+              </ode>
+            </contact>
+            <friction>
+              <ode>
+                <mu>100</mu>
+                <mu2>50</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="city_terrain_1__link__sand">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://city_terrain/meshes/terrain_sand.obj</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>model://ocean/materials/textures/soil_sand_0045_01.jpg</albedo_map>
+                <metalness>0</metalness>
+                <roughness>1</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="city_terrain_1__link__forest">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://city_terrain/meshes/terrain_forest.obj</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>model://city_terrain/materials/textures/forest.jpg</albedo_map>
+                <metalness>0</metalness>
+                <roughness>1</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="ocean_2__ocean_link__ocean_visual1">
+          <pose>40 -20 3 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://ocean/mesh.dae</uri>
+              <scale>0.5 0.5 0.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.05 0.25 0.45 1</ambient>
+            <diffuse>0.05 0.25 0.45 1</diffuse>
+            <specular>0.6 0.6 0.6 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.0</metalness>
+                <roughness>0.15</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="ocean_2__ocean_link__ocean_below">
+          <pose>40 -20 3 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://ocean/mesh_below.dae</uri>
+              <scale>0.5 0.5 0.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.05 0.25 0.45 1</ambient>
+            <diffuse>0.05 0.25 0.45 1</diffuse>
+            <specular>0.6 0.6 0.6 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.0</metalness>
+                <roughness>0.15</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="ocean_2__ocean_link__north">
+          <pose>290 -20 -0.5 0 -1.57079 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>7 500</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.62 0.9 1 1</ambient>
+            <diffuse>0.62 0.9 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ocean_2__ocean_link__south">
+          <pose>-210 -20 -0.5 0 1.57079 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>7 500</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.62 0.9 1 1</ambient>
+            <diffuse>0.62 0.9 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ocean_2__ocean_link__west">
+          <pose>40 230 -0.5 1.5708 0 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 7</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.62 0.9 1 1</ambient>
+            <diffuse>0.62 0.9 1 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ocean_2__ocean_link__east">
+          <pose>40 -270 -0.5 -1.5708 0 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 7</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.62 0.9 1 1</ambient>
+            <diffuse>0.62 0.9 1 1</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_8__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 -6.2</point>
+              <point>-41.275528258147574 -6.3545084971874735</point>
+              <point>-41.20450849718747 -6.493892626146237</point>
+              <point>-41.093892626146236 -6.604508497187474</point>
+              <point>-40.95450849718747 -6.675528258147577</point>
+              <point>-40.8 -6.7</point>
+              <point>-19.2 -6.7</point>
+              <point>-19.045491502812524 -6.675528258147577</point>
+              <point>-18.906107373853764 -6.604508497187474</point>
+              <point>-18.795491502812524 -6.493892626146237</point>
+              <point>-18.724471741852422 -6.3545084971874735</point>
+              <point>-18.7 -6.2</point>
+              <point>-18.7 -4.2</point>
+              <point>-18.724471741852422 -4.045491502812527</point>
+              <point>-18.795491502812524 -3.9061073738537635</point>
+              <point>-18.906107373853764 -3.7954915028125265</point>
+              <point>-19.045491502812524 -3.7244717418524234</point>
+              <point>-19.2 -3.7</point>
+              <point>-40.8 -3.7</point>
+              <point>-40.95450849718747 -3.7244717418524234</point>
+              <point>-41.093892626146236 -3.7954915028125265</point>
+              <point>-41.20450849718747 -3.9061073738537635</point>
+              <point>-41.275528258147574 -4.045491502812527</point>
+              <point>-41.3 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_8__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 -6.2</point>
+              <point>-41.275528258147574 -6.3545084971874735</point>
+              <point>-41.20450849718747 -6.493892626146237</point>
+              <point>-41.093892626146236 -6.604508497187474</point>
+              <point>-40.95450849718747 -6.675528258147577</point>
+              <point>-40.8 -6.7</point>
+              <point>-19.2 -6.7</point>
+              <point>-19.045491502812524 -6.675528258147577</point>
+              <point>-18.906107373853764 -6.604508497187474</point>
+              <point>-18.795491502812524 -6.493892626146237</point>
+              <point>-18.724471741852422 -6.3545084971874735</point>
+              <point>-18.7 -6.2</point>
+              <point>-18.7 -4.2</point>
+              <point>-18.724471741852422 -4.045491502812527</point>
+              <point>-18.795491502812524 -3.9061073738537635</point>
+              <point>-18.906107373853764 -3.7954915028125265</point>
+              <point>-19.045491502812524 -3.7244717418524234</point>
+              <point>-19.2 -3.7</point>
+              <point>-40.8 -3.7</point>
+              <point>-40.95450849718747 -3.7244717418524234</point>
+              <point>-41.093892626146236 -3.7954915028125265</point>
+              <point>-41.20450849718747 -3.9061073738537635</point>
+              <point>-41.275528258147574 -4.045491502812527</point>
+              <point>-41.3 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_9__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 -40.8</point>
+              <point>-41.275528258147574 -40.95450849718747</point>
+              <point>-41.20450849718747 -41.093892626146236</point>
+              <point>-41.093892626146236 -41.20450849718747</point>
+              <point>-40.95450849718747 -41.275528258147574</point>
+              <point>-40.8 -41.3</point>
+              <point>-38.8 -41.3</point>
+              <point>-38.645491502812526 -41.275528258147574</point>
+              <point>-38.50610737385376 -41.20450849718747</point>
+              <point>-38.395491502812526 -41.093892626146236</point>
+              <point>-38.32447174185242 -40.95450849718747</point>
+              <point>-38.3 -40.8</point>
+              <point>-38.3 -4.2</point>
+              <point>-38.32447174185242 -4.045491502812527</point>
+              <point>-38.395491502812526 -3.9061073738537635</point>
+              <point>-38.50610737385376 -3.7954915028125265</point>
+              <point>-38.645491502812526 -3.7244717418524234</point>
+              <point>-38.8 -3.7</point>
+              <point>-40.8 -3.7</point>
+              <point>-40.95450849718747 -3.7244717418524234</point>
+              <point>-41.093892626146236 -3.7954915028125265</point>
+              <point>-41.20450849718747 -3.9061073738537635</point>
+              <point>-41.275528258147574 -4.045491502812527</point>
+              <point>-41.3 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_9__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 -40.8</point>
+              <point>-41.275528258147574 -40.95450849718747</point>
+              <point>-41.20450849718747 -41.093892626146236</point>
+              <point>-41.093892626146236 -41.20450849718747</point>
+              <point>-40.95450849718747 -41.275528258147574</point>
+              <point>-40.8 -41.3</point>
+              <point>-38.8 -41.3</point>
+              <point>-38.645491502812526 -41.275528258147574</point>
+              <point>-38.50610737385376 -41.20450849718747</point>
+              <point>-38.395491502812526 -41.093892626146236</point>
+              <point>-38.32447174185242 -40.95450849718747</point>
+              <point>-38.3 -40.8</point>
+              <point>-38.3 -4.2</point>
+              <point>-38.32447174185242 -4.045491502812527</point>
+              <point>-38.395491502812526 -3.9061073738537635</point>
+              <point>-38.50610737385376 -3.7954915028125265</point>
+              <point>-38.645491502812526 -3.7244717418524234</point>
+              <point>-38.8 -3.7</point>
+              <point>-40.8 -3.7</point>
+              <point>-40.95450849718747 -3.7244717418524234</point>
+              <point>-41.093892626146236 -3.7954915028125265</point>
+              <point>-41.20450849718747 -3.9061073738537635</point>
+              <point>-41.275528258147574 -4.045491502812527</point>
+              <point>-41.3 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_10__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-21.7 -40.8</point>
+              <point>-21.675528258147576 -40.95450849718747</point>
+              <point>-21.604508497187474 -41.093892626146236</point>
+              <point>-21.493892626146234 -41.20450849718747</point>
+              <point>-21.354508497187474 -41.275528258147574</point>
+              <point>-21.2 -41.3</point>
+              <point>-19.2 -41.3</point>
+              <point>-19.045491502812524 -41.275528258147574</point>
+              <point>-18.906107373853764 -41.20450849718747</point>
+              <point>-18.795491502812524 -41.093892626146236</point>
+              <point>-18.724471741852422 -40.95450849718747</point>
+              <point>-18.7 -40.8</point>
+              <point>-18.7 -4.2</point>
+              <point>-18.724471741852422 -4.045491502812527</point>
+              <point>-18.795491502812524 -3.9061073738537635</point>
+              <point>-18.906107373853764 -3.7954915028125265</point>
+              <point>-19.045491502812524 -3.7244717418524234</point>
+              <point>-19.2 -3.7</point>
+              <point>-21.2 -3.7</point>
+              <point>-21.354508497187474 -3.7244717418524234</point>
+              <point>-21.493892626146234 -3.7954915028125265</point>
+              <point>-21.604508497187474 -3.9061073738537635</point>
+              <point>-21.675528258147576 -4.045491502812527</point>
+              <point>-21.7 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_10__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-21.7 -40.8</point>
+              <point>-21.675528258147576 -40.95450849718747</point>
+              <point>-21.604508497187474 -41.093892626146236</point>
+              <point>-21.493892626146234 -41.20450849718747</point>
+              <point>-21.354508497187474 -41.275528258147574</point>
+              <point>-21.2 -41.3</point>
+              <point>-19.2 -41.3</point>
+              <point>-19.045491502812524 -41.275528258147574</point>
+              <point>-18.906107373853764 -41.20450849718747</point>
+              <point>-18.795491502812524 -41.093892626146236</point>
+              <point>-18.724471741852422 -40.95450849718747</point>
+              <point>-18.7 -40.8</point>
+              <point>-18.7 -4.2</point>
+              <point>-18.724471741852422 -4.045491502812527</point>
+              <point>-18.795491502812524 -3.9061073738537635</point>
+              <point>-18.906107373853764 -3.7954915028125265</point>
+              <point>-19.045491502812524 -3.7244717418524234</point>
+              <point>-19.2 -3.7</point>
+              <point>-21.2 -3.7</point>
+              <point>-21.354508497187474 -3.7244717418524234</point>
+              <point>-21.493892626146234 -3.7954915028125265</point>
+              <point>-21.604508497187474 -3.9061073738537635</point>
+              <point>-21.675528258147576 -4.045491502812527</point>
+              <point>-21.7 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_11__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 4.2</point>
+              <point>-41.275528258147574 4.045491502812527</point>
+              <point>-41.20450849718747 3.9061073738537635</point>
+              <point>-41.093892626146236 3.7954915028125265</point>
+              <point>-40.95450849718747 3.7244717418524234</point>
+              <point>-40.8 3.7</point>
+              <point>-19.2 3.7</point>
+              <point>-19.045491502812524 3.7244717418524234</point>
+              <point>-18.906107373853764 3.7954915028125265</point>
+              <point>-18.795491502812524 3.9061073738537635</point>
+              <point>-18.724471741852422 4.045491502812527</point>
+              <point>-18.7 4.2</point>
+              <point>-18.7 6.2</point>
+              <point>-18.724471741852422 6.3545084971874735</point>
+              <point>-18.795491502812524 6.493892626146237</point>
+              <point>-18.906107373853764 6.604508497187474</point>
+              <point>-19.045491502812524 6.675528258147577</point>
+              <point>-19.2 6.7</point>
+              <point>-40.8 6.7</point>
+              <point>-40.95450849718747 6.675528258147577</point>
+              <point>-41.093892626146236 6.604508497187474</point>
+              <point>-41.20450849718747 6.493892626146237</point>
+              <point>-41.275528258147574 6.3545084971874735</point>
+              <point>-41.3 6.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_11__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 4.2</point>
+              <point>-41.275528258147574 4.045491502812527</point>
+              <point>-41.20450849718747 3.9061073738537635</point>
+              <point>-41.093892626146236 3.7954915028125265</point>
+              <point>-40.95450849718747 3.7244717418524234</point>
+              <point>-40.8 3.7</point>
+              <point>-19.2 3.7</point>
+              <point>-19.045491502812524 3.7244717418524234</point>
+              <point>-18.906107373853764 3.7954915028125265</point>
+              <point>-18.795491502812524 3.9061073738537635</point>
+              <point>-18.724471741852422 4.045491502812527</point>
+              <point>-18.7 4.2</point>
+              <point>-18.7 6.2</point>
+              <point>-18.724471741852422 6.3545084971874735</point>
+              <point>-18.795491502812524 6.493892626146237</point>
+              <point>-18.906107373853764 6.604508497187474</point>
+              <point>-19.045491502812524 6.675528258147577</point>
+              <point>-19.2 6.7</point>
+              <point>-40.8 6.7</point>
+              <point>-40.95450849718747 6.675528258147577</point>
+              <point>-41.093892626146236 6.604508497187474</point>
+              <point>-41.20450849718747 6.493892626146237</point>
+              <point>-41.275528258147574 6.3545084971874735</point>
+              <point>-41.3 6.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_13__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 4.2</point>
+              <point>-41.275528258147574 4.045491502812527</point>
+              <point>-41.20450849718747 3.9061073738537635</point>
+              <point>-41.093892626146236 3.7954915028125265</point>
+              <point>-40.95450849718747 3.7244717418524234</point>
+              <point>-40.8 3.7</point>
+              <point>-38.8 3.7</point>
+              <point>-38.645491502812526 3.7244717418524234</point>
+              <point>-38.50610737385376 3.7954915028125265</point>
+              <point>-38.395491502812526 3.9061073738537635</point>
+              <point>-38.32447174185242 4.045491502812527</point>
+              <point>-38.3 4.2</point>
+              <point>-38.3 40.8</point>
+              <point>-38.32447174185242 40.95450849718747</point>
+              <point>-38.395491502812526 41.093892626146236</point>
+              <point>-38.50610737385376 41.20450849718747</point>
+              <point>-38.645491502812526 41.275528258147574</point>
+              <point>-38.8 41.3</point>
+              <point>-40.8 41.3</point>
+              <point>-40.95450849718747 41.275528258147574</point>
+              <point>-41.093892626146236 41.20450849718747</point>
+              <point>-41.20450849718747 41.093892626146236</point>
+              <point>-41.275528258147574 40.95450849718747</point>
+              <point>-41.3 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_13__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-41.3 4.2</point>
+              <point>-41.275528258147574 4.045491502812527</point>
+              <point>-41.20450849718747 3.9061073738537635</point>
+              <point>-41.093892626146236 3.7954915028125265</point>
+              <point>-40.95450849718747 3.7244717418524234</point>
+              <point>-40.8 3.7</point>
+              <point>-38.8 3.7</point>
+              <point>-38.645491502812526 3.7244717418524234</point>
+              <point>-38.50610737385376 3.7954915028125265</point>
+              <point>-38.395491502812526 3.9061073738537635</point>
+              <point>-38.32447174185242 4.045491502812527</point>
+              <point>-38.3 4.2</point>
+              <point>-38.3 40.8</point>
+              <point>-38.32447174185242 40.95450849718747</point>
+              <point>-38.395491502812526 41.093892626146236</point>
+              <point>-38.50610737385376 41.20450849718747</point>
+              <point>-38.645491502812526 41.275528258147574</point>
+              <point>-38.8 41.3</point>
+              <point>-40.8 41.3</point>
+              <point>-40.95450849718747 41.275528258147574</point>
+              <point>-41.093892626146236 41.20450849718747</point>
+              <point>-41.20450849718747 41.093892626146236</point>
+              <point>-41.275528258147574 40.95450849718747</point>
+              <point>-41.3 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_14__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-21.7 4.2</point>
+              <point>-21.675528258147576 4.045491502812527</point>
+              <point>-21.604508497187474 3.9061073738537635</point>
+              <point>-21.493892626146234 3.7954915028125265</point>
+              <point>-21.354508497187474 3.7244717418524234</point>
+              <point>-21.2 3.7</point>
+              <point>-19.2 3.7</point>
+              <point>-19.045491502812524 3.7244717418524234</point>
+              <point>-18.906107373853764 3.7954915028125265</point>
+              <point>-18.795491502812524 3.9061073738537635</point>
+              <point>-18.724471741852422 4.045491502812527</point>
+              <point>-18.7 4.2</point>
+              <point>-18.7 40.8</point>
+              <point>-18.724471741852422 40.95450849718747</point>
+              <point>-18.795491502812524 41.093892626146236</point>
+              <point>-18.906107373853764 41.20450849718747</point>
+              <point>-19.045491502812524 41.275528258147574</point>
+              <point>-19.2 41.3</point>
+              <point>-21.2 41.3</point>
+              <point>-21.354508497187474 41.275528258147574</point>
+              <point>-21.493892626146234 41.20450849718747</point>
+              <point>-21.604508497187474 41.093892626146236</point>
+              <point>-21.675528258147576 40.95450849718747</point>
+              <point>-21.7 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_14__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-21.7 4.2</point>
+              <point>-21.675528258147576 4.045491502812527</point>
+              <point>-21.604508497187474 3.9061073738537635</point>
+              <point>-21.493892626146234 3.7954915028125265</point>
+              <point>-21.354508497187474 3.7244717418524234</point>
+              <point>-21.2 3.7</point>
+              <point>-19.2 3.7</point>
+              <point>-19.045491502812524 3.7244717418524234</point>
+              <point>-18.906107373853764 3.7954915028125265</point>
+              <point>-18.795491502812524 3.9061073738537635</point>
+              <point>-18.724471741852422 4.045491502812527</point>
+              <point>-18.7 4.2</point>
+              <point>-18.7 40.8</point>
+              <point>-18.724471741852422 40.95450849718747</point>
+              <point>-18.795491502812524 41.093892626146236</point>
+              <point>-18.906107373853764 41.20450849718747</point>
+              <point>-19.045491502812524 41.275528258147574</point>
+              <point>-19.2 41.3</point>
+              <point>-21.2 41.3</point>
+              <point>-21.354508497187474 41.275528258147574</point>
+              <point>-21.493892626146234 41.20450849718747</point>
+              <point>-21.604508497187474 41.093892626146236</point>
+              <point>-21.675528258147576 40.95450849718747</point>
+              <point>-21.7 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_25__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -6.2</point>
+              <point>-11.275528258147578 -6.3545084971874735</point>
+              <point>-11.204508497187474 -6.493892626146237</point>
+              <point>-11.093892626146237 -6.604508497187474</point>
+              <point>-10.954508497187474 -6.675528258147577</point>
+              <point>-10.8 -6.7</point>
+              <point>40.8 -6.7</point>
+              <point>40.95450849718747 -6.675528258147577</point>
+              <point>41.093892626146236 -6.604508497187474</point>
+              <point>41.20450849718747 -6.493892626146237</point>
+              <point>41.275528258147574 -6.3545084971874735</point>
+              <point>41.3 -6.2</point>
+              <point>41.3 -4.2</point>
+              <point>41.275528258147574 -4.045491502812527</point>
+              <point>41.20450849718747 -3.9061073738537635</point>
+              <point>41.093892626146236 -3.7954915028125265</point>
+              <point>40.95450849718747 -3.7244717418524234</point>
+              <point>40.8 -3.7</point>
+              <point>-10.8 -3.7</point>
+              <point>-10.954508497187474 -3.7244717418524234</point>
+              <point>-11.093892626146237 -3.7954915028125265</point>
+              <point>-11.204508497187474 -3.9061073738537635</point>
+              <point>-11.275528258147578 -4.045491502812527</point>
+              <point>-11.3 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_25__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -6.2</point>
+              <point>-11.275528258147578 -6.3545084971874735</point>
+              <point>-11.204508497187474 -6.493892626146237</point>
+              <point>-11.093892626146237 -6.604508497187474</point>
+              <point>-10.954508497187474 -6.675528258147577</point>
+              <point>-10.8 -6.7</point>
+              <point>40.8 -6.7</point>
+              <point>40.95450849718747 -6.675528258147577</point>
+              <point>41.093892626146236 -6.604508497187474</point>
+              <point>41.20450849718747 -6.493892626146237</point>
+              <point>41.275528258147574 -6.3545084971874735</point>
+              <point>41.3 -6.2</point>
+              <point>41.3 -4.2</point>
+              <point>41.275528258147574 -4.045491502812527</point>
+              <point>41.20450849718747 -3.9061073738537635</point>
+              <point>41.093892626146236 -3.7954915028125265</point>
+              <point>40.95450849718747 -3.7244717418524234</point>
+              <point>40.8 -3.7</point>
+              <point>-10.8 -3.7</point>
+              <point>-10.954508497187474 -3.7244717418524234</point>
+              <point>-11.093892626146237 -3.7954915028125265</point>
+              <point>-11.204508497187474 -3.9061073738537635</point>
+              <point>-11.275528258147578 -4.045491502812527</point>
+              <point>-11.3 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_26__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -40.8</point>
+              <point>-11.275528258147578 -40.95450849718747</point>
+              <point>-11.204508497187474 -41.093892626146236</point>
+              <point>-11.093892626146237 -41.20450849718747</point>
+              <point>-10.954508497187474 -41.275528258147574</point>
+              <point>-10.8 -41.3</point>
+              <point>-8.8 -41.3</point>
+              <point>-8.645491502812527 -41.275528258147574</point>
+              <point>-8.506107373853764 -41.20450849718747</point>
+              <point>-8.395491502812527 -41.093892626146236</point>
+              <point>-8.324471741852424 -40.95450849718747</point>
+              <point>-8.3 -40.8</point>
+              <point>-8.3 -4.2</point>
+              <point>-8.324471741852424 -4.045491502812527</point>
+              <point>-8.395491502812527 -3.9061073738537635</point>
+              <point>-8.506107373853764 -3.7954915028125265</point>
+              <point>-8.645491502812527 -3.7244717418524234</point>
+              <point>-8.8 -3.7</point>
+              <point>-10.8 -3.7</point>
+              <point>-10.954508497187474 -3.7244717418524234</point>
+              <point>-11.093892626146237 -3.7954915028125265</point>
+              <point>-11.204508497187474 -3.9061073738537635</point>
+              <point>-11.275528258147578 -4.045491502812527</point>
+              <point>-11.3 -4.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_26__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 -40.8</point>
+              <point>-11.275528258147578 -40.95450849718747</point>
+              <point>-11.204508497187474 -41.093892626146236</point>
+              <point>-11.093892626146237 -41.20450849718747</point>
+              <point>-10.954508497187474 -41.275528258147574</point>
+              <point>-10.8 -41.3</point>
+              <point>-8.8 -41.3</point>
+              <point>-8.645491502812527 -41.275528258147574</point>
+              <point>-8.506107373853764 -41.20450849718747</point>
+              <point>-8.395491502812527 -41.093892626146236</point>
+              <point>-8.324471741852424 -40.95450849718747</point>
+              <point>-8.3 -40.8</point>
+              <point>-8.3 -4.2</point>
+              <point>-8.324471741852424 -4.045491502812527</point>
+              <point>-8.395491502812527 -3.9061073738537635</point>
+              <point>-8.506107373853764 -3.7954915028125265</point>
+              <point>-8.645491502812527 -3.7244717418524234</point>
+              <point>-8.8 -3.7</point>
+              <point>-10.8 -3.7</point>
+              <point>-10.954508497187474 -3.7244717418524234</point>
+              <point>-11.093892626146237 -3.7954915028125265</point>
+              <point>-11.204508497187474 -3.9061073738537635</point>
+              <point>-11.275528258147578 -4.045491502812527</point>
+              <point>-11.3 -4.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_28__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 4.2</point>
+              <point>-11.275528258147578 4.045491502812527</point>
+              <point>-11.204508497187474 3.9061073738537635</point>
+              <point>-11.093892626146237 3.7954915028125265</point>
+              <point>-10.954508497187474 3.7244717418524234</point>
+              <point>-10.8 3.7</point>
+              <point>40.8 3.7</point>
+              <point>40.95450849718747 3.7244717418524234</point>
+              <point>41.093892626146236 3.7954915028125265</point>
+              <point>41.20450849718747 3.9061073738537635</point>
+              <point>41.275528258147574 4.045491502812527</point>
+              <point>41.3 4.2</point>
+              <point>41.3 6.2</point>
+              <point>41.275528258147574 6.3545084971874735</point>
+              <point>41.20450849718747 6.493892626146237</point>
+              <point>41.093892626146236 6.604508497187474</point>
+              <point>40.95450849718747 6.675528258147577</point>
+              <point>40.8 6.7</point>
+              <point>-10.8 6.7</point>
+              <point>-10.954508497187474 6.675528258147577</point>
+              <point>-11.093892626146237 6.604508497187474</point>
+              <point>-11.204508497187474 6.493892626146237</point>
+              <point>-11.275528258147578 6.3545084971874735</point>
+              <point>-11.3 6.2</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_28__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 4.2</point>
+              <point>-11.275528258147578 4.045491502812527</point>
+              <point>-11.204508497187474 3.9061073738537635</point>
+              <point>-11.093892626146237 3.7954915028125265</point>
+              <point>-10.954508497187474 3.7244717418524234</point>
+              <point>-10.8 3.7</point>
+              <point>40.8 3.7</point>
+              <point>40.95450849718747 3.7244717418524234</point>
+              <point>41.093892626146236 3.7954915028125265</point>
+              <point>41.20450849718747 3.9061073738537635</point>
+              <point>41.275528258147574 4.045491502812527</point>
+              <point>41.3 4.2</point>
+              <point>41.3 6.2</point>
+              <point>41.275528258147574 6.3545084971874735</point>
+              <point>41.20450849718747 6.493892626146237</point>
+              <point>41.093892626146236 6.604508497187474</point>
+              <point>40.95450849718747 6.675528258147577</point>
+              <point>40.8 6.7</point>
+              <point>-10.8 6.7</point>
+              <point>-10.954508497187474 6.675528258147577</point>
+              <point>-11.093892626146237 6.604508497187474</point>
+              <point>-11.204508497187474 6.493892626146237</point>
+              <point>-11.275528258147578 6.3545084971874735</point>
+              <point>-11.3 6.2</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="sidewalk_30__link__collision">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 4.2</point>
+              <point>-11.275528258147578 4.045491502812527</point>
+              <point>-11.204508497187474 3.9061073738537635</point>
+              <point>-11.093892626146237 3.7954915028125265</point>
+              <point>-10.954508497187474 3.7244717418524234</point>
+              <point>-10.8 3.7</point>
+              <point>-8.8 3.7</point>
+              <point>-8.645491502812527 3.7244717418524234</point>
+              <point>-8.506107373853764 3.7954915028125265</point>
+              <point>-8.395491502812527 3.9061073738537635</point>
+              <point>-8.324471741852424 4.045491502812527</point>
+              <point>-8.3 4.2</point>
+              <point>-8.3 40.8</point>
+              <point>-8.324471741852424 40.95450849718747</point>
+              <point>-8.395491502812527 41.093892626146236</point>
+              <point>-8.506107373853764 41.20450849718747</point>
+              <point>-8.645491502812527 41.275528258147574</point>
+              <point>-8.8 41.3</point>
+              <point>-10.8 41.3</point>
+              <point>-10.954508497187474 41.275528258147574</point>
+              <point>-11.093892626146237 41.20450849718747</point>
+              <point>-11.204508497187474 41.093892626146236</point>
+              <point>-11.275528258147578 40.95450849718747</point>
+              <point>-11.3 40.8</point>
+            </polyline>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_30__link__visual">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry>
+            <polyline>
+              <height>0.15</height>
+              <point>-11.3 4.2</point>
+              <point>-11.275528258147578 4.045491502812527</point>
+              <point>-11.204508497187474 3.9061073738537635</point>
+              <point>-11.093892626146237 3.7954915028125265</point>
+              <point>-10.954508497187474 3.7244717418524234</point>
+              <point>-10.8 3.7</point>
+              <point>-8.8 3.7</point>
+              <point>-8.645491502812527 3.7244717418524234</point>
+              <point>-8.506107373853764 3.7954915028125265</point>
+              <point>-8.395491502812527 3.9061073738537635</point>
+              <point>-8.324471741852424 4.045491502812527</point>
+              <point>-8.3 4.2</point>
+              <point>-8.3 40.8</point>
+              <point>-8.324471741852424 40.95450849718747</point>
+              <point>-8.395491502812527 41.093892626146236</point>
+              <point>-8.506107373853764 41.20450849718747</point>
+              <point>-8.645491502812527 41.275528258147574</point>
+              <point>-8.8 41.3</point>
+              <point>-10.8 41.3</point>
+              <point>-10.954508497187474 41.275528258147574</point>
+              <point>-11.093892626146237 41.20450849718747</point>
+              <point>-11.204508497187474 41.093892626146236</point>
+              <point>-11.275528258147578 40.95450849718747</point>
+              <point>-11.3 40.8</point>
+            </polyline>
+          </geometry>
+          <material>
+            <ambient>0.2 0.2 0.2 1.0</ambient>
+            <diffuse>0.2 0.2 0.2 1.0</diffuse>
+          </material>
+        </visual>
+        <collision name="law_office_259__link__collision">
+          <pose>8.47 9.356 11.9724 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>6.844012958 5.431646878 13.924872736</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="law_office_259__link__visual">
+          <pose>8.47 9.356 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/law office/3/files/meshes/law_office.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="thrift_shop_260__link__collision">
+          <pose>1.35 9.356 10.7047 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>7.212969278 5.431646878 11.389387193</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="thrift_shop_260__link__visual">
+          <pose>1.35 8.44351 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/thrift shop/3/files/meshes/thrift_shop.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="salon_261__link__collision">
+          <pose>15.7 9.356 10.7047 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>7.212969278 5.378752065 11.389387193</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="salon_261__link__visual">
+          <pose>15.7 8.45239 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/salon/3/files/meshes/salon.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="oak_tree_262__link__trunk">
+          <pose>-6.45098 10.2325 6.01 0 0 0.55</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.4</radius>
+              <length>2.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="oak_tree_262__link__branch">
+          <pose>-6.418 10.37 5.01 0 0 0.55</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/meshes/oak_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/materials/textures/branch_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="oak_tree_262__link__bark">
+          <pose>-6.418 10.37 5.01 0 0 0.55</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/meshes/oak_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="apartment_263__link__collision">
+          <pose>1.573 27.565 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/apartment/3/files/meshes/apartment.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="apartment_263__link__visual">
+          <pose>1.573 27.565 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/apartment/3/files/meshes/apartment.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="osrf_first_office_264__link__collision">
+          <pose>27.003 20.15 5.01 0 0 1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/osrf first office/3/files/meshes/osrf_first_office.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="osrf_first_office_264__link__visual">
+          <pose>27.003 20.15 5.01 0 0 1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/osrf first office/3/files/meshes/osrf_first_office.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="pine_tree_266__link__trunk">
+          <pose>18.7 29.33 6.51 0 0 2.19515</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_266__link__branch">
+          <pose>18.7 29.33 5.01 0 0 2.19515</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_266__link__bark">
+          <pose>18.7 29.33 5.01 0 0 2.19515</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="postbox_269__link__collision">
+          <pose>24 4.33 5.16 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/postbox/3/files/meshes/postbox.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="postbox_269__link__visual">
+          <pose>24 4.33 5.16 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/postbox/3/files/meshes/postbox.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="fast_food_270__link__collision">
+          <pose>28.25 -13.93 8.16931 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food/3/files/meshes/fast_food.dae</uri>
+              <scale>3 3 2</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="fast_food_270__link__visual">
+          <pose>28.25 -13.93 8.16931 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food/3/files/meshes/fast_food.dae</uri>
+              <scale>3 3 2</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fast Food/3/files/materials/textures/FastFood_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="dumpster_271__link__collision">
+          <pose>15.94 -13.63 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster/3/files/meshes/dumpster.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="dumpster_271__link__visual">
+          <pose>15.94 -13.63 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster/3/files/meshes/dumpster.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dumpster/3/files/materials/textures/Dumpster_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="cafe_table_287__link__surface">
+          <pose>29.5 -28 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_287__link__column">
+          <pose>29.5 -28 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_287__link__base">
+          <pose>29.5 -28 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_287__link__visual">
+          <pose>29.5 -28 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_288__link__surface">
+          <pose>29.5 -25.5 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_288__link__column">
+          <pose>29.5 -25.5 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_288__link__base">
+          <pose>29.5 -25.5 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_288__link__visual">
+          <pose>29.5 -25.5 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_291__link__surface">
+          <pose>27 -28 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_291__link__column">
+          <pose>27 -28 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_291__link__base">
+          <pose>27 -28 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_291__link__visual">
+          <pose>27 -28 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_292__link__surface">
+          <pose>27 -25.5 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_292__link__column">
+          <pose>27 -25.5 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_292__link__base">
+          <pose>27 -25.5 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_292__link__visual">
+          <pose>27 -25.5 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_295__link__surface">
+          <pose>24.5 -28 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_295__link__column">
+          <pose>24.5 -28 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_295__link__base">
+          <pose>24.5 -28 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_295__link__visual">
+          <pose>24.5 -28 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_296__link__surface">
+          <pose>24.5 -25.5 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_296__link__column">
+          <pose>24.5 -25.5 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_296__link__base">
+          <pose>24.5 -25.5 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_296__link__visual">
+          <pose>24.5 -25.5 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_299__link__surface">
+          <pose>22 -28 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_299__link__column">
+          <pose>22 -28 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_299__link__base">
+          <pose>22 -28 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_299__link__visual">
+          <pose>22 -28 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cafe_table_300__link__surface">
+          <pose>22 -25.5 5.765 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.913 0.913 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_300__link__column">
+          <pose>22 -25.5 5.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.042 0.042 0.74</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="cafe_table_300__link__base">
+          <pose>22 -25.5 5.03 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.56 0.56 0.04</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="cafe_table_300__link__visual">
+          <pose>22 -25.5 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cafe table/3/files/meshes/cafe_table.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="radio_tower_301__link__collision">
+          <pose>14 -22.5 6.58966 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/radio tower/3/files/meshes/radio_tower.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="radio_tower_301__link__visual">
+          <pose>14 -22.5 6.58966 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/radio tower/3/files/meshes/radio_tower.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="house_2_302__link__collision">
+          <pose>1.61 -14.15 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2/3/files/meshes/house_2.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="house_2_302__link__visual">
+          <pose>1.61 -14.15 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2/3/files/meshes/house_2.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2/3/files/materials/textures/House_2_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="house_2_303__link__collision">
+          <pose>-0.59 -26.6 5.01 0 0 -1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2/3/files/meshes/house_2.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="house_2_303__link__visual">
+          <pose>-0.59 -26.6 5.01 0 0 -1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2/3/files/meshes/house_2.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 2/3/files/materials/textures/House_2_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_304__link__trunk">
+          <pose>-7 -8 6.51 0 0 0.782402</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_304__link__branch">
+          <pose>-7 -8 5.01 0 0 0.782402</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_304__link__bark">
+          <pose>-7 -8 5.01 0 0 0.782402</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_305__link__trunk">
+          <pose>-2 -8 6.51 0 0 2.28099</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_305__link__branch">
+          <pose>-2 -8 5.01 0 0 2.28099</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_305__link__bark">
+          <pose>-2 -8 5.01 0 0 2.28099</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_306__link__trunk">
+          <pose>3 -8 6.51 0 0 1.02336</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_306__link__branch">
+          <pose>3 -8 5.01 0 0 1.02336</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_306__link__bark">
+          <pose>3 -8 5.01 0 0 1.02336</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_307__link__trunk">
+          <pose>8 -8 6.51 0 0 1.57525</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_307__link__branch">
+          <pose>8 -8 5.01 0 0 1.57525</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_307__link__bark">
+          <pose>8 -8 5.01 0 0 1.57525</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_308__link__trunk">
+          <pose>13 -8 6.51 0 0 2.85873</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_308__link__branch">
+          <pose>13 -8 5.01 0 0 2.85873</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_308__link__bark">
+          <pose>13 -8 5.01 0 0 2.85873</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_309__link__trunk">
+          <pose>-7 -13 6.51 0 0 2.64351</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_309__link__branch">
+          <pose>-7 -13 5.01 0 0 2.64351</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_309__link__bark">
+          <pose>-7 -13 5.01 0 0 2.64351</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_310__link__trunk">
+          <pose>-7 -18 6.51 0 0 0.61307</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_310__link__branch">
+          <pose>-7 -18 5.01 0 0 0.61307</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_310__link__bark">
+          <pose>-7 -18 5.01 0 0 0.61307</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_311__link__trunk">
+          <pose>-7 -23 6.51 0 0 2.27524</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_311__link__branch">
+          <pose>-7 -23 5.01 0 0 2.27524</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_311__link__bark">
+          <pose>-7 -23 5.01 0 0 2.27524</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_312__link__trunk">
+          <pose>-7 -28 6.51 0 0 0.024665</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_312__link__branch">
+          <pose>-7 -28 5.01 0 0 0.024665</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_312__link__bark">
+          <pose>-7 -28 5.01 0 0 0.024665</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="post_office_408__link__collision">
+          <pose>-26.686 11.119 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/post office/3/files/meshes/post_office.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="post_office_408__link__visual">
+          <pose>-26.686 11.119 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/post office/3/files/meshes/post_office.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="postbox_409__link__collision">
+          <pose>-28.58 4.33 5.16 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/postbox/3/files/meshes/postbox.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="postbox_409__link__visual">
+          <pose>-28.58 4.33 5.16 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/postbox/3/files/meshes/postbox.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="pine_tree_410__link__trunk">
+          <pose>-30.709 7.15 6.51 0 0 0.382018</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_410__link__branch">
+          <pose>-30.709 7.15 5.01 0 0 0.382018</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_410__link__bark">
+          <pose>-30.709 7.15 5.01 0 0 0.382018</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="house_1_411__link__collision">
+          <pose>-27.49 25.344 5.01 0 0 -1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 1/3/files/meshes/house_1.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="house_1_411__link__visual">
+          <pose>-27.49 25.344 5.01 0 0 -1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 1/3/files/meshes/house_1.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 1/3/files/materials/textures/House_1_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pickup_412__link__collision">
+          <pose>-36.72 21.02 5.01 0 0 -3.1408</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup/4/files/meshes/pickup.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="pickup_412__link__visual">
+          <pose>-36.72 21.02 5.01 0 0 -3.1408</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup/4/files/meshes/pickup.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="oak_tree_413__link__trunk">
+          <pose>-35.844 11.6425 6.01 0 0 0.55</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.4</radius>
+              <length>2.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="oak_tree_413__link__branch">
+          <pose>-35.811 11.78 5.01 0 0 0.55</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/meshes/oak_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/materials/textures/branch_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="oak_tree_413__link__bark">
+          <pose>-35.811 11.78 5.01 0 0 0.55</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/meshes/oak_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree/7/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_414__link__trunk">
+          <pose>-22.97 15.87 6.51 0 0 1.82</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_414__link__branch">
+          <pose>-22.97 15.87 5.01 0 0 1.82</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_414__link__bark">
+          <pose>-22.97 15.87 5.01 0 0 1.82</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="cardboard_box_417__link__collision">
+          <pose>-32 8 5.16 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.5 0.4 0.3</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>10000000.0</kp>
+                <kd>1.0</kd>
+                <min_depth>0.001</min_depth>
+                <max_vel>0.1</max_vel>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="cardboard_box_417__link__visual">
+          <pose>-32 8 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cardboard box/3/files/meshes/cardboard_box.dae</uri>
+              <scale>1.25931896 1.007455168 0.755591376</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="cardboard_box_418__link__collision">
+          <pose>-33 7.5 5.16 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.5 0.4 0.3</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>10000000.0</kp>
+                <kd>1.0</kd>
+                <min_depth>0.001</min_depth>
+                <max_vel>0.1</max_vel>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="cardboard_box_418__link__visual">
+          <pose>-33 7.5 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/cardboard box/3/files/meshes/cardboard_box.dae</uri>
+              <scale>1.25931896 1.007455168 0.755591376</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="salon_419__link__collision">
+          <pose>-27.65 -9.35 10.7047 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>7.212969278 5.378752065 11.389387193</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="salon_419__link__visual">
+          <pose>-27.6486 -8.4464 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/salon/3/files/meshes/salon.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="law_office_420__link__collision">
+          <pose>-34.886 -9.408 11.9724 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>6.844012958 5.431646878 13.924872736</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="law_office_420__link__visual">
+          <pose>-34.886 -9.408 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/law office/3/files/meshes/law_office.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="house_3_421__link__collision">
+          <pose>-33.39 -21.3 5.01 0 0 -1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 3/3/files/meshes/house_3.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="house_3_421__link__visual">
+          <pose>-33.39 -21.3 5.01 0 0 -1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 3/3/files/meshes/house_3.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 3/3/files/materials/textures/House_3_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="house_3_423__link__collision">
+          <pose>-25.739 -19.38 5.01 0 0 1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 3/3/files/meshes/house_3.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="house_3_423__link__visual">
+          <pose>-25.739 -19.38 5.01 0 0 1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 3/3/files/meshes/house_3.dae</uri>
+              <scale>1.5 1.5 1.5</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/House 3/3/files/materials/textures/House_3_Diffuse.png</albedo_map>
+                <metalness>0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_424__link__trunk">
+          <pose>-37.48 -13.67 6.51 0 0 0.572112</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_424__link__branch">
+          <pose>-37.48 -13.67 5.01 0 0 0.572112</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_424__link__bark">
+          <pose>-37.48 -13.67 5.01 0 0 0.572112</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_425__link__trunk">
+          <pose>-22.26 -7.39 6.51 0 0 1.8366</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_425__link__branch">
+          <pose>-22.26 -7.39 5.01 0 0 1.8366</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_425__link__bark">
+          <pose>-22.26 -7.39 5.01 0 0 1.8366</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_426__link__trunk">
+          <pose>-22.26 -10.46 6.51 0 0 2.82855</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_426__link__branch">
+          <pose>-22.26 -10.46 5.01 0 0 2.82855</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_426__link__bark">
+          <pose>-22.26 -10.46 5.01 0 0 2.82855</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_427__link__trunk">
+          <pose>-35.045 -28.058 6.51 0 0 2.55766</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_427__link__branch">
+          <pose>-35.045 -28.058 5.01 0 0 2.55766</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_427__link__bark">
+          <pose>-35.045 -28.058 5.01 0 0 2.55766</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="pine_tree_430__link__trunk">
+          <pose>-25.34 -29.166 6.51 0 0 2.47727</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>3.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="pine_tree_430__link__branch">
+          <pose>-25.34 -29.166 5.01 0 0 2.47727</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <double_sided>true</double_sided>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/branch_2_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="pine_tree_430__link__bark">
+          <pose>-25.34 -29.166 5.01 0 0 2.47727</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/meshes/pine_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree/6/files/materials/textures/bark_diffuse.png</albedo_map>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <collision name="fire_hydrant_431__link__collision">
+          <pose>-20.34 -4.38 5.16 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/fire hydrant/3/files/meshes/fire_hydrant.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="fire_hydrant_431__link__visual">
+          <pose>-20.34 -4.38 5.16 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/fire hydrant/3/files/meshes/fire_hydrant.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="truss_bridge_471__link__collision">
+          <pose>-56.37 0 4.72 0 0 1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/truss bridge/3/files/meshes/truss_bridge.dae</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="truss_bridge_471__link__visual">
+          <pose>-56.37 0 4.72 0 0 1.57</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/truss bridge/3/files/meshes/truss_bridge.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="lamp_post_500__link__collision">
+          <pose>-35.1 -3.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="lamp_post_500__link__visual">
+          <pose>-35.1 -3.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="lamp_post_501__link__collision">
+          <pose>-25.2 3.7 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="lamp_post_501__link__visual">
+          <pose>-25.2 3.7 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="lamp_post_502__link__collision">
+          <pose>-3 -3.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="lamp_post_502__link__visual">
+          <pose>-3 -3.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="lamp_post_503__link__collision">
+          <pose>9 3.7 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="lamp_post_503__link__visual">
+          <pose>9 3.7 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="lamp_post_504__link__collision">
+          <pose>21 -3.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="lamp_post_504__link__visual">
+          <pose>21 -3.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="lamp_post_505__link__collision">
+          <pose>27 3.7 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="lamp_post_505__link__visual">
+          <pose>27 3.7 5.01 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/lamp post/3/files/meshes/lamp_post.dae</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_523__link__collision_pole">
+          <pose>-41.3 -15.3 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_523__link__collision_cross">
+          <pose>-41.2998 -15.2012 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_523__link__visual">
+          <pose>-41.3 -15.3 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_525__link__collision_pole">
+          <pose>-11.3 -15.3 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_525__link__collision_cross">
+          <pose>-11.2998 -15.2012 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_525__link__visual">
+          <pose>-11.3 -15.3 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_527__link__collision_pole">
+          <pose>-18.7 -15.3 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_527__link__collision_cross">
+          <pose>-18.6998 -15.2012 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_527__link__visual">
+          <pose>-18.7 -15.3 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_534__link__collision_pole">
+          <pose>-41.3 14.85 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_534__link__collision_cross">
+          <pose>-41.2998 14.9488 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_534__link__visual">
+          <pose>-41.3 14.85 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_535__link__collision_pole">
+          <pose>-41.3 29.7 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_535__link__collision_cross">
+          <pose>-41.2998 29.7988 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_535__link__visual">
+          <pose>-41.3 29.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_536__link__collision_pole">
+          <pose>-11.3 14.85 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_536__link__collision_cross">
+          <pose>-11.2998 14.9488 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_536__link__visual">
+          <pose>-11.3 14.85 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_537__link__collision_pole">
+          <pose>-11.3 29.7 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_537__link__collision_cross">
+          <pose>-11.2998 29.7988 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_537__link__visual">
+          <pose>-11.3 29.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_538__link__collision_pole">
+          <pose>-18.7 14.85 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_538__link__collision_cross">
+          <pose>-18.6998 14.9488 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_538__link__visual">
+          <pose>-18.7 14.85 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="telephone_pole_539__link__collision_pole">
+          <pose>-18.7 29.7 9.582 0 0 3.14</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.07794752</radius>
+              <length>9.144</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="telephone_pole_539__link__collision_cross">
+          <pose>-18.6998 29.7988 13.0584 0 0 3.14</pose>
+          <geometry>
+            <box>
+              <size>2.11605876 0.041763442 0.177805588</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="telephone_pole_539__link__visual">
+          <pose>-18.7 29.7 5.01 0 0 3.14</pose>
+          <geometry>
+            <mesh>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/telephone pole/3/files/meshes/telephone_pole.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="hatchback_blue_599__link__collision">
+          <pose>-12.45 -29.9654 5.01 0 0 3.14159</pose>
+          <geometry>
+            <mesh>
+              <scale>0.0254 0.0254 0.0254</scale>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/hatchback blue/5/files/meshes/hatchback.obj</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name="hatchback_blue_599__link__visual">
+          <pose>-12.45 -29.9654 5.01 0 0 3.14159</pose>
+          <geometry>
+            <mesh>
+              <scale>0.0254 0.0254 0.0254</scale>
+              <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/hatchback blue/5/files/meshes/hatchback.obj</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="road_x_3__link__segment_0">
+          <pose>37.5 0 5.02 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>157.6 8.4 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.22 0.22 0.22 1</ambient>
+            <diffuse>0.22 0.22 0.22 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <name>stop_light_post_475</name>
+      <pose>
+      -41.3
+      -3.7
+      5.01
+      0
+      0
+      -1.57
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <include>
+      <name>stop_light_post_476</name>
+      <pose>
+      -11.3
+      -3.7
+      5.01
+      0
+      0
+      -1.57
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <include>
+      <name>stop_light_post_479</name>
+      <pose>
+      -48.7
+      3.7
+      5.01
+      0
+      0
+      1.57
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <include>
+      <name>stop_light_post_480</name>
+      <pose>
+      -18.7
+      3.7
+      5.01
+      0
+      0
+      1.57
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <include>
+      <name>stop_light_post_482</name>
+      <pose>
+      -41.3
+      3.7
+      5.01
+      0
+      0
+      0.0
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <include>
+      <name>stop_light_post_483</name>
+      <pose>
+      -11.3
+      3.7
+      5.01
+      0
+      0
+      0.0
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <include>
+      <name>stop_light_post_485</name>
+      <pose>
+      -48.7
+      -3.7
+      5.01
+      0
+      0
+      3.14
+      </pose>
+      <static>true</static>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Stop light post</uri>
+    </include>
+    <actor name="walking_5">
+      <skin>
+        <filename>model://actor/meshes/SKIN_man_blue_shirt.dae</filename>
+      </skin>
+      <animation name="animation">
+        <filename>model://actor/meshes/ANIMATION_walking.dae</filename>
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <trajectory id="0" type="animation">
+          <waypoint>
+            <time>0</time>
+            <pose>-20.2 5.2 6.16 0 0 3.141592653589793</pose>
+          </waypoint>
+          <waypoint>
+            <time>3.9959605359290915</time>
+            <pose>-24.119999999999997 5.2 6.16 0 0 3.141592653589793</pose>
+          </waypoint>
+          <waypoint>
+            <time>4.395556589522001</time>
+            <pose>-24.119999999999997 5.2 6.16 0 0 6.283185307179586</pose>
+          </waypoint>
+          <waypoint>
+            <time>7.991921071858183</time>
+            <pose>-20.2 5.2 6.16 0 0 6.283185307179586</pose>
+          </waypoint>
+          <waypoint>
+            <time>8.391517125451092</time>
+            <pose>-20.2 5.2 6.16 0 0 3.141592653589793</pose>
+          </waypoint>
+        </trajectory>
+      </script>
+    </actor>
+    <actor name="talkingA">
+      <skin>
+        <filename>model://actor/meshes/SKIN_man_blue_shirt.dae</filename>
+      </skin>
+      <animation name="animation">
+        <filename>model://actor/meshes/ANIMATION_talking_a.dae</filename>
+      </animation>
+      <script>
+        <trajectory id="0" type="animation">
+          <waypoint>
+            <time>0</time>
+            <pose>5 5 6.16 0 0 0</pose>
+          </waypoint>
+          <waypoint>
+            <time>100</time>
+            <pose>5 5 6.16 0 0 0</pose>
+          </waypoint>
+        </trajectory>
+      </script>
+    </actor>
+    <actor name="talkingB">
+      <skin>
+        <filename>model://actor/meshes/SKIN_man_green_shirt.dae</filename>
+      </skin>
+      <animation name="animation">
+        <filename>model://actor/meshes/ANIMATION_talking_b.dae</filename>
+      </animation>
+      <script>
+        <trajectory id="0" type="animation">
+          <waypoint>
+            <time>0</time>
+            <pose>5 5.5 6.16 0 0 0</pose>
+          </waypoint>
+          <waypoint>
+            <time>100</time>
+            <pose>5 5.5 6.16 0 0 0</pose>
+          </waypoint>
+        </trajectory>
+      </script>
+    </actor>
+  </world>
+</sdf>

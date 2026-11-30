@@ -10,6 +10,7 @@
 # weights; the hook puts the GUI plugin on the GUI's plugin path.
 # The moving cars (pilsbot/pilsbot_simulation#11): the WaypointMover system on
 # each of Classic's 8 car actors, with its trajectory.
+import importlib.util
 import math
 import os
 from pathlib import Path
@@ -27,8 +28,13 @@ def installed_share():
 
 
 PKG = installed_share()
+# The source worlds, and the merged ones generated from them
+# (tools/merge_static_models.py), which pilsbot_simulation runs.
 WORLDS = {'citysim': PKG / 'worlds' / 'simple_city.sdf',
-          'citysim_block': PKG / 'worlds' / 'simple_city_block.sdf'}
+          'citysim_block': PKG / 'worlds' / 'simple_city_block.sdf',
+          'citysim_merged': PKG / 'worlds' / 'simple_city_merged.sdf',
+          'citysim_block_merged': PKG / 'worlds' / 'simple_city_block_merged.sdf'}
+MERGED_FROM = {'citysim_merged': 'citysim', 'citysim_block_merged': 'citysim_block'}
 MODELS = PKG / 'models'
 FUEL = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/'
 # The Gazebo systems this package builds, by library name (lib<name>.so).
@@ -63,7 +69,8 @@ def sdf_files():
 
 @pytest.mark.parametrize('name', WORLDS)
 def test_world_name(name):
-    assert world_of(name).get('name') == name
+    # A merged world keeps its source's name: the same /world/<name> services.
+    assert world_of(name).get('name') == MERGED_FROM.get(name, name)
 
 
 @pytest.mark.parametrize('name', WORLDS)
@@ -303,6 +310,59 @@ def test_actors_have_no_pose_and_no_zero_length_trajectory(name):
         for trajectory in actor.iter('trajectory'):
             times = {float(t.text) for t in trajectory.iter('time')}
             assert len(times) > 1, actor.get('name')
+
+
+def merge_tool():
+    spec = importlib.util.spec_from_file_location(
+        'merge_static_models', Path(__file__).parent.parent / 'tools' / 'merge_static_models.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize('merged, source', MERGED_FROM.items())
+def test_merged_world_is_generated_from_its_source(merged, source):
+    # Edit the source world, then run tools/merge_static_models.py again.
+    tool = merge_tool()
+    try:
+        text, _ = tool.merge(WORLDS[source], MODELS)
+    except SystemExit as missing:
+        pytest.skip(str(missing))
+    assert text == WORLDS[merged].read_text(), \
+        f'{WORLDS[merged].name} is not up to date: tools/merge_static_models.py ' \
+        f'worlds/{WORLDS[source].name} worlds/{WORLDS[merged].name} models'
+
+
+@pytest.mark.parametrize('merged, source', MERGED_FROM.items())
+def test_merged_world_keeps_what_is_needed_as_a_model(merged, source):
+    # The moving cars (WaypointMover) and the stop light posts (TrafficLights
+    # finds them by name) stay models; all other scenery is folded.
+    def models(name):
+        world = world_of(name)
+        return {(e.findtext('name') or e.get('name')).strip()
+                for e in world.findall('include') + world.findall('model')}
+    kept = models(merged) - {merge_tool().MERGED}
+    assert set(waypoint_movers(source)) <= kept
+    assert stop_light_posts(source) <= kept
+    assert len(kept) < len(models(source)) / 10
+    assert world_of(merged).find(f"model[@name='{merge_tool().MERGED}']/static").text == 'true'
+
+
+@pytest.mark.parametrize('merged, source', MERGED_FROM.items())
+def test_merged_world_keeps_every_visual_and_collision(merged, source):
+    # Each folded model's visuals and collisions, one by one (their names
+    # start with the model's).
+    world = world_of(merged)
+    link = world.find(f"model[@name='{merge_tool().MERGED}']/link")
+    folded = {e.get('name').split('__')[0] for e in link}
+    kept = {(e.findtext('name') or e.get('name')).strip()
+            for e in world.findall('include') + world.findall('model')} - {merge_tool().MERGED}
+    source_world = world_of(source)
+    assert folded | kept == {(e.findtext('name') or e.get('name')).strip()
+                             for e in source_world.findall('include') +
+                             source_world.findall('model')}
+    assert len(link.findall('visual')) > len(folded)
+    assert len(link.findall('collision')) > 0
 
 
 def test_block_is_a_crop_of_the_full_city():

@@ -16,6 +16,24 @@ after the spike in
 |---|---|---|
 | `worlds/simple_city.sdf` | `citysim` | The full city, 638 models. Sun without shadows. |
 | `worlds/simple_city_block.sdf` | `citysim_block` | A cropped block around the robot's spawn road (x −60…30, y −30…30), for perception and mapping: about 0.23 real-time factor with the robot's cameras on a laptop, where the full city reaches 0.18–0.20. No moving cars. |
+| `worlds/simple_city_merged.sdf` | `citysim` | Generated from `simple_city.sdf`: the same city, its static scenery folded into one model (below). pilsbot_simulation runs this one. |
+| `worlds/simple_city_block_merged.sdf` | `citysim_block` | Generated from `simple_city_block.sdf` likewise. |
+
+**The merged worlds** are generated, not edited: change `simple_city.sdf` or
+`simple_city_block.sdf`, then run
+
+```
+tools/merge_static_models.py worlds/simple_city.sdf worlds/simple_city_merged.sdf models
+tools/merge_static_models.py worlds/simple_city_block.sdf worlds/simple_city_block_merged.sdf models
+```
+
+It reads the Fuel models from the cache (load the world once to fill it) and
+pins their versions. `test_world_config` fails while a merged world is out of
+date. Every static model becomes visuals and collisions of the one link of
+`static_scenery`, with the same world poses; what something needs as a model
+stays one: the moving cars, the stop light posts (TrafficLights finds them by
+name) and models with nested includes. Same images, same collisions, about
+1300 fewer entities, so a step costs less (Fortress port, physics speed).
 
 Both step physics at 4 ms (Classic citysim: 2 ms; see the Fortress port's
 note on physics speed). Street level is z = 5.01;
@@ -204,6 +222,11 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   step, on a flat world 0.2 ms. pilsbot's `sim.launch.py world:=citysim`
   (robot, controllers, no cameras) ran at RTF 0.58 with a 2 ms step and at
   real time with 4 ms; with its cameras, 0.43 and 0.63.
+  **Merged worlds** (above): Fortress walks all entities at every step,
+  so the static models cost even when nothing touches them. Full city with
+  pilsbot (`sim.launch.py`, cameras on, colour cameras at 15 Hz): RTF 0.81–0.87
+  with `simple_city.sdf`, 0.98–0.99 with `simple_city_merged.sdf` (3 pairs of
+  runs, one of them a prototype).
 - **Actors:** waypoints are world poses with the skin's hip height (Fortress
   composes an actor's `<pose>` with its waypoints), no trajectory lasts 0 s
   (stalls the render thread), and the skins carry the walking animation

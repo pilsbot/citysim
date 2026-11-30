@@ -43,13 +43,17 @@ def installed_share():
 
 
 PKG = installed_share()
+# The source worlds and the merged ones (tools/merge_static_models.py), which
+# pilsbot_simulation runs.
 WORLDS = {'citysim': PKG / 'worlds' / 'simple_city.sdf',
-          'citysim_block': PKG / 'worlds' / 'simple_city_block.sdf'}
+          'citysim_block': PKG / 'worlds' / 'simple_city_block.sdf',
+          'citysim_merged': PKG / 'worlds' / 'simple_city_merged.sdf',
+          'citysim_block_merged': PKG / 'worlds' / 'simple_city_block_merged.sdf'}
 MODELS = PKG / 'models'
 FUEL_HOST = 'fuel.gazebosim.org'
 FUEL_MODELS = f'https://{FUEL_HOST}/1.0/OpenRobotics/models/'
 
-ITERATIONS = 2500           # 5 s of sim time at the worlds' 2 ms step
+ITERATIONS = 2500           # 10 s of sim time at the worlds' 4 ms step
 MIN_SIM_TIME = 2.0          # [s] the stats must reach
 MIN_IMAGES = 5
 CAMERA_TOPIC = 'citysim_test/camera'
@@ -380,7 +384,7 @@ def test_world_loads_and_runs_with_a_camera(name, tmp_path):
     world_sdf = tmp_path / 'world.sdf'
     tree.write(world_sdf)
 
-    run = Run(world_sdf, name, tmp_path, timeout=900 if missing else 400,
+    run = Run(world_sdf, world.get('name'), tmp_path, timeout=900 if missing else 400,
               on_running=list_models, poses=True)
     run.check_ran()
     assert run.log_errors() == []
