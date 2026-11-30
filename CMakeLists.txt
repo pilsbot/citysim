@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.8)
 project(citysim)
 
+# jsoncpp's config, found through ignition-gazebo6 -> ignition-fuel_tools7, asks
+# for CMake < 3.5, which CMake 4 refuses (pilsbot/pilsbot_simulation#17).
+# CMake < 4 ignores this variable.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 # A world package for Gazebo Fortress: worlds, models, media and the worlds'
 # systems and GUI plugins. TrafficLights (pilsbot/pilsbot_simulation#8) is the
 # Fortress port of Classic's TrafficLightsGUIPlugin, Bloom (#9) of its
