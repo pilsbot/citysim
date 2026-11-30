@@ -198,9 +198,12 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   Classic source in `plugins/` is not built.
 - **No sky and no clouds** (a plain grey background).
 
-Known leftovers in the log: some Fuel models look for textures of other models
-(`model://suv/...`, `model://hatchback/...`, house normal maps) or by relative
-names first; the wheels of a few cars stay untextured.
+Some Fuel models borrow textures of other models: the Bus, the Fire truck and
+the Hatchback look for `model://suv/...` and `model://hatchback/...`, which no
+Fuel download provides. `models/suv` and `models/hatchback` hold just these
+textures (from the Fuel models SUV and Hatchback, CC0), so the cars' wheels
+are textured. Known leftovers in the log: Fuel meshes look for their textures
+by bare name first, then find them next to the mesh.
 
 ## Tests
 
