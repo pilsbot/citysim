@@ -111,8 +111,8 @@ def test_physics_step_is_4ms(name):
 @pytest.mark.parametrize('name', WORLDS)
 def test_collision_detection_is_darts_default(name):
     # With Bullet's collision detection the robot's wheel cylinders slip on
-    # the ground plane: odometry overestimates the distance by 8-33 % at 2-4 ms
-    # steps, DART's default (ODE's) keeps it within 0.01 %
+    # the ground plane: the robot drove 28-42 % less than odometry at 4 ms,
+    # with DART's default (ODE's) it is within 0.01 %
     # (pilsbot/pilsbot_simulation#24, README, physics speed).
     physics = world_of(name).find('physics')
     assert physics.find('dart/collision_detector') is None

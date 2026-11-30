@@ -64,8 +64,8 @@
       <max_step_size>0.004</max_step_size>
       <real_time_factor>1.0</real_time_factor>
       <!-- DART's default collision detector (ODE's), not Bullet's: with
-           Bullet's the robot's wheels slip, odometry overestimates the
-           distance by 8-33 % (README, Fortress port;
+           Bullet's the robot's wheels slip, the robot drove 28-42 % less
+           than odometry at 4 ms (README, Fortress port;
            pilsbot/pilsbot_simulation#24). -->
     </physics>
     <gui fullscreen="0">

@@ -229,7 +229,9 @@ the generated Classic `simple_city.world` by `tools/classic_to_fortress.py`
   more the more entities the world has: in the full city about 1.7 ms per
   step, on a flat world 0.2 ms. pilsbot's `sim.launch.py world:=citysim`
   (robot, controllers, no cameras) ran at RTF 0.58 with a 2 ms step and at
-  real time with 4 ms; with its cameras, 0.43 and 0.63.
+  real time with 4 ms; with its cameras, 0.43 and 0.63. These four numbers
+  were measured with Bullet's collision detector, which the worlds no longer
+  use; for the cost of the shipped detector see the paragraph above.
 - **Actors:** waypoints are world poses with the skin's hip height (Fortress
   composes an actor's `<pose>` with its waypoints), no trajectory lasts 0 s
   (stalls the render thread), and the skins carry the walking animation
@@ -262,13 +264,14 @@ by bare name first, then find them next to the mesh.
     colcon test --packages-select citysim
     colcon test-result --verbose
 
-- `test_world_config`: the worlds' SDF without Gazebo (physics step, shadows,
-  GUI, nothing of Classic left, every URI from Fuel or this package, static
-  scenery, actors, Classic's traffic light keys, Bloom with Classic's weights
-  for the sensors and the GUI, the moving cars' Classic trajectories, the
-  Bremen origin in ENU, the NavSat and IMU systems) and the environment hook's
-  system and GUI plugin paths; also the ENU to latitude and longitude
-  conversion that `test_world_load` checks the NavSat fixes with.
+- `test_world_config`: the worlds' SDF without Gazebo (physics step,
+  collision detector, shadows, GUI, nothing of Classic left, every URI from
+  Fuel or this package, static scenery, actors, Classic's traffic light keys,
+  Bloom with Classic's weights for the sensors and the GUI, the moving cars'
+  Classic trajectories, the Bremen origin in ENU, the NavSat and IMU systems)
+  and the environment hook's system and GUI plugin paths; also the ENU to
+  latitude and longitude conversion that `test_world_load` checks the NavSat
+  fixes with.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the
