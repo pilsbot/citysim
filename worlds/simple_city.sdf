@@ -55,9 +55,18 @@
       <original_image_weight>1.0</original_image_weight>
       <blur_weight>0.2</blur_weight>
     </plugin>
-    <physics name="2ms" type="ignored">
-      <max_step_size>0.002</max_step_size>
+    <!-- 4 ms, Classic citysim's 2 ms doubled: most of a step's cost does
+         not depend on its length (README, Fortress port). -->
+    <physics name="4ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
       <real_time_factor>1.0</real_time_factor>
+      <!-- Bullet's collision detection instead of DART's default (ODE's):
+           the city has hundreds of static collision objects, and with ODE's
+           they cost most of the step. Empty simple_city, 2 ms step: RTF
+           0.67 with ode, 0.92 with bullet (README, Fortress port). -->
+      <dart>
+        <collision_detector>bullet</collision_detector>
+      </dart>
     </physics>
     <gui fullscreen="0">
       <plugin filename="MinimalScene" name="3D View">
@@ -5300,7 +5309,7 @@
       1.3903933201842464
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_79</name>
@@ -5313,7 +5322,7 @@
       1.7273634691484205
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_80</name>
@@ -5326,7 +5335,7 @@
       0.18010148736453596
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_81</name>
@@ -5339,7 +5348,7 @@
       0.5099118771224499
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_82</name>
@@ -5352,7 +5361,7 @@
       2.8271471636611567
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_83</name>
@@ -5365,7 +5374,7 @@
       2.0115453493844675
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_84</name>
@@ -5378,7 +5387,7 @@
       0.6977419819425364
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_85</name>
@@ -5391,7 +5400,7 @@
       0.759768823679026
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_86</name>
@@ -5404,7 +5413,7 @@
       1.4407496416447494
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_87</name>
@@ -5417,7 +5426,7 @@
       2.114595155063575
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_88</name>
@@ -5430,7 +5439,7 @@
       1.4648879985466212
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_89</name>
@@ -5443,7 +5452,7 @@
       2.1677527974070894
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>robocup_3Dsim_field_90</name>
@@ -5494,7 +5503,7 @@
       2.104783225599004
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_94</name>
@@ -5507,7 +5516,7 @@
       0.12367043828029296
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_95</name>
@@ -5520,7 +5529,7 @@
       2.692548703727171
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_96</name>
@@ -5533,7 +5542,7 @@
       0.43456189706333637
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_97</name>
@@ -5546,7 +5555,7 @@
       1.016059916726528
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_98</name>
@@ -5559,7 +5568,7 @@
       0.8863472823810261
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_99</name>
@@ -5572,7 +5581,7 @@
       2.440864726932016
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_100</name>
@@ -5585,7 +5594,7 @@
       2.179830239319154
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_101</name>
@@ -5598,7 +5607,7 @@
       0.09236484877783227
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_102</name>
@@ -5611,7 +5620,7 @@
       0.7408491627061914
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_103</name>
@@ -5624,7 +5633,7 @@
       2.51424735224681
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_104</name>
@@ -5637,7 +5646,7 @@
       0.7528378401893053
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_105</name>
@@ -5650,7 +5659,7 @@
       2.2097851895621123
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_106</name>
@@ -5663,7 +5672,7 @@
       1.79347180041025
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_107</name>
@@ -5676,7 +5685,7 @@
       1.9909720166393239
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_108</name>
@@ -5689,7 +5698,7 @@
       0.3871839348205517
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_109</name>
@@ -5702,7 +5711,7 @@
       2.694361618171705
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_110</name>
@@ -5715,7 +5724,7 @@
       0.3290059708514717
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_111</name>
@@ -5728,7 +5737,7 @@
       2.674581675673514
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_112</name>
@@ -5741,7 +5750,7 @@
       2.792470776110673
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>fire_station_113</name>
@@ -5829,7 +5838,7 @@
       3.08
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_120</name>
@@ -5842,7 +5851,7 @@
       1.17
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_121</name>
@@ -5855,7 +5864,7 @@
       2.2
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>pine_tree_122</name>
@@ -5868,7 +5877,7 @@
       0.11384257713596421
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_123</name>
@@ -5881,7 +5890,7 @@
       2.7338132812555744
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_124</name>
@@ -5894,7 +5903,7 @@
       0.6900955479464167
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_125</name>
@@ -5907,7 +5916,7 @@
       0.7626212550334196
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_126</name>
@@ -5920,7 +5929,7 @@
       0.6120750181986737
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_127</name>
@@ -5933,7 +5942,7 @@
       1.7034310425096844
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>fire_hydrant_128</name>
@@ -6008,7 +6017,7 @@
       3.06
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_134</name>
@@ -6021,7 +6030,7 @@
       1.16
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>house_2_135</name>
@@ -6139,7 +6148,7 @@
       2.401977107202874
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_142</name>
@@ -6152,7 +6161,7 @@
       0.5424074506776705
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_143</name>
@@ -6165,7 +6174,7 @@
       2.925921046136811
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_144</name>
@@ -6178,7 +6187,7 @@
       2.9829955991391395
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>fire_hydrant_145</name>
@@ -6624,7 +6633,7 @@
       1.6950334893915562
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_175</name>
@@ -6637,7 +6646,7 @@
       3.0814909987405947
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_176</name>
@@ -6650,7 +6659,7 @@
       0.27055837130462035
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_177</name>
@@ -6663,7 +6672,7 @@
       0.7236357768422048
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_178</name>
@@ -6676,7 +6685,7 @@
       1.6835232809980756
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_179</name>
@@ -6689,7 +6698,7 @@
       1.5877401904583184
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_180</name>
@@ -6702,7 +6711,7 @@
       1.695602903074964
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_181</name>
@@ -6715,7 +6724,7 @@
       1.2189220739265318
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_182</name>
@@ -6728,7 +6737,7 @@
       0.10502309261739107
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_183</name>
@@ -6741,7 +6750,7 @@
       1.5705861687853873
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_184</name>
@@ -6754,7 +6763,7 @@
       2.645216214733879
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_185</name>
@@ -6767,7 +6776,7 @@
       0.9812605799757348
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_186</name>
@@ -6780,7 +6789,7 @@
       0.6518373659840929
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_187</name>
@@ -6793,7 +6802,7 @@
       2.265339849117581
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_188</name>
@@ -6806,7 +6815,7 @@
       2.476954160733707
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_189</name>
@@ -6819,7 +6828,7 @@
       1.9325655628960372
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_190</name>
@@ -6832,7 +6841,7 @@
       3.035819248169558
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_191</name>
@@ -6845,7 +6854,7 @@
       2.4078915782342447
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_192</name>
@@ -6858,7 +6867,7 @@
       2.262971641716797
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_193</name>
@@ -6871,7 +6880,7 @@
       0.050484414965781335
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_194</name>
@@ -6884,7 +6893,7 @@
       1.454173577857127
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_195</name>
@@ -6897,7 +6906,7 @@
       0.12411667419919822
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_196</name>
@@ -6910,7 +6919,7 @@
       0.7362572074677223
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_197</name>
@@ -6923,7 +6932,7 @@
       3.0724524184117272
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_198</name>
@@ -6936,7 +6945,7 @@
       2.885332575034102
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_199</name>
@@ -6949,7 +6958,7 @@
       1.767651131600483
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_200</name>
@@ -6962,7 +6971,7 @@
       2.8116762940995295
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_201</name>
@@ -6975,7 +6984,7 @@
       1.9946643304288572
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_202</name>
@@ -6988,7 +6997,7 @@
       1.2898862386367838
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_203</name>
@@ -7001,7 +7010,7 @@
       0.20789991645208444
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_204</name>
@@ -7014,7 +7023,7 @@
       2.081730043508376
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_205</name>
@@ -7027,7 +7036,7 @@
       0.08071180596740726
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_206</name>
@@ -7040,7 +7049,7 @@
       0.24275172466995162
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_207</name>
@@ -7053,7 +7062,7 @@
       0.2953970729058162
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_208</name>
@@ -7066,7 +7075,7 @@
       1.0805656377988102
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_209</name>
@@ -7079,7 +7088,7 @@
       0.7425907830921953
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_210</name>
@@ -7092,7 +7101,7 @@
       0.5255499144806808
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_211</name>
@@ -7105,7 +7114,7 @@
       1.7431111795375804
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_212</name>
@@ -7118,7 +7127,7 @@
       0.9687454360979068
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_213</name>
@@ -7131,7 +7140,7 @@
       2.9269326585033864
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_214</name>
@@ -7144,7 +7153,7 @@
       1.194932961235632
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_215</name>
@@ -7157,7 +7166,7 @@
       1.9137977680419447
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_216</name>
@@ -7170,7 +7179,7 @@
       2.354871155911058
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_217</name>
@@ -7183,7 +7192,7 @@
       1.9196933014977802
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_218</name>
@@ -7196,7 +7205,7 @@
       3.1079719544442552
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_219</name>
@@ -7209,7 +7218,7 @@
       0.44559036107912764
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_220</name>
@@ -7222,7 +7231,7 @@
       2.8936081489442835
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_221</name>
@@ -7235,7 +7244,7 @@
       0.46205683409686826
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_222</name>
@@ -7248,7 +7257,7 @@
       1.0038507047456953
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_223</name>
@@ -7261,7 +7270,7 @@
       0.8093202687421119
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_224</name>
@@ -7274,7 +7283,7 @@
       0.8964808956279473
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_225</name>
@@ -7287,7 +7296,7 @@
       2.5233202693840253
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_226</name>
@@ -7300,7 +7309,7 @@
       0.8708673583397851
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_227</name>
@@ -7313,7 +7322,7 @@
       2.448315078433088
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_228</name>
@@ -7326,7 +7335,7 @@
       0.10894926774955514
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_229</name>
@@ -7339,7 +7348,7 @@
       1.291283722075317
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_230</name>
@@ -7352,7 +7361,7 @@
       0.41792397881807813
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_231</name>
@@ -7365,7 +7374,7 @@
       0.4972942929094961
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_232</name>
@@ -7378,7 +7387,7 @@
       2.547223388807409
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_233</name>
@@ -7391,7 +7400,7 @@
       2.0629652097063573
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_234</name>
@@ -7404,7 +7413,7 @@
       0.248088344899666
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_235</name>
@@ -7417,7 +7426,7 @@
       0.54806739623231
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_236</name>
@@ -7430,7 +7439,7 @@
       0.849307955959252
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_237</name>
@@ -7443,7 +7452,7 @@
       1.2293122774844287
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_238</name>
@@ -7456,7 +7465,7 @@
       0.5618144231305692
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>pine_tree_239</name>
@@ -7469,7 +7478,7 @@
       2.43045301408657
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_240</name>
@@ -7482,7 +7491,7 @@
       1.416830564960365
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_241</name>
@@ -7495,7 +7504,7 @@
       0.9727997329513622
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_242</name>
@@ -7508,7 +7517,7 @@
       2.671553233820194
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_243</name>
@@ -7521,7 +7530,7 @@
       1.1298725701508574
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_244</name>
@@ -7534,7 +7543,7 @@
       1.855845131336058
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_245</name>
@@ -7547,7 +7556,7 @@
       2.3534366685896195
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_246</name>
@@ -7560,7 +7569,7 @@
       0.7326165057526631
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_247</name>
@@ -7573,7 +7582,7 @@
       2.426130534282559
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_248</name>
@@ -7586,7 +7595,7 @@
       1.7587741426781405
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_249</name>
@@ -7599,7 +7608,7 @@
       2.0496225450773844
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_250</name>
@@ -7612,7 +7621,7 @@
       0.8516478084391835
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_251</name>
@@ -7625,7 +7634,7 @@
       0.32201330598626693
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_252</name>
@@ -7638,7 +7647,7 @@
       2.53856019830204
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_253</name>
@@ -7651,7 +7660,7 @@
       0.4912146714821191
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_254</name>
@@ -7664,7 +7673,7 @@
       0.7204275971679921
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_255</name>
@@ -7677,7 +7686,7 @@
       0.1237403940921306
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>playground_256</name>
@@ -7768,7 +7777,7 @@
       0.55
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>apartment_263</name>
@@ -7807,7 +7816,7 @@
       0.7686450441401352
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_266</name>
@@ -7820,7 +7829,7 @@
       2.1951452900003003
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_267</name>
@@ -7833,7 +7842,7 @@
       1.2180248918999248
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>oak_tree_268</name>
@@ -7846,7 +7855,7 @@
       -3.03
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>postbox_269</name>
@@ -8310,7 +8319,7 @@
       0.7824022469076183
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_305</name>
@@ -8323,7 +8332,7 @@
       2.280994757683119
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_306</name>
@@ -8336,7 +8345,7 @@
       1.0233577586450378
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_307</name>
@@ -8349,7 +8358,7 @@
       1.5752457789190815
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_308</name>
@@ -8362,7 +8371,7 @@
       2.858727759259053
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_309</name>
@@ -8375,7 +8384,7 @@
       2.6435082798937963
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_310</name>
@@ -8388,7 +8397,7 @@
       0.6130699352697156
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_311</name>
@@ -8401,7 +8410,7 @@
       2.275242535561057
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_312</name>
@@ -8414,7 +8423,7 @@
       0.02466477788675666
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_313</name>
@@ -8427,7 +8436,7 @@
       0.34212138244442913
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_314</name>
@@ -8440,7 +8449,7 @@
       0.35976933588398924
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_315</name>
@@ -8453,7 +8462,7 @@
       2.800980902826972
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_316</name>
@@ -8466,7 +8475,7 @@
       0.7120894943718084
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_317</name>
@@ -8479,7 +8488,7 @@
       2.9937770946257367
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_318</name>
@@ -8492,7 +8501,7 @@
       2.0512239888994515
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_319</name>
@@ -8505,7 +8514,7 @@
       1.2599036511420512
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>grocery_store_320</name>
@@ -8615,7 +8624,7 @@
       1.73585899100255
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_324</name>
@@ -8628,7 +8637,7 @@
       1.536076035470697
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_325</name>
@@ -8641,7 +8650,7 @@
       0.2173067785013278
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_326</name>
@@ -8654,7 +8663,7 @@
       0.8597480415860845
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_327</name>
@@ -8667,7 +8676,7 @@
       2.2380648214925367
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_328</name>
@@ -8680,7 +8689,7 @@
       2.9055102495776
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_329</name>
@@ -8693,7 +8702,7 @@
       1.1352216778066824
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_330</name>
@@ -8706,7 +8715,7 @@
       2.2556453410680146
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_331</name>
@@ -8719,7 +8728,7 @@
       2.6931606342433665
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_332</name>
@@ -8732,7 +8741,7 @@
       0.9432237091389464
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_333</name>
@@ -8745,7 +8754,7 @@
       2.3246136988227946
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_334</name>
@@ -8758,7 +8767,7 @@
       0.37792879854559913
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_335</name>
@@ -8771,7 +8780,7 @@
       2.030713670675168
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_336</name>
@@ -8784,7 +8793,7 @@
       0.735920914294779
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_337</name>
@@ -8797,7 +8806,7 @@
       1.52600117147174
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_338</name>
@@ -8810,7 +8819,7 @@
       0.11027748492160289
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_339</name>
@@ -8823,7 +8832,7 @@
       2.6482635331698616
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_340</name>
@@ -8836,7 +8845,7 @@
       0.235416174733976
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_341</name>
@@ -8849,7 +8858,7 @@
       2.0023257561311922
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_342</name>
@@ -8862,7 +8871,7 @@
       2.612498183402185
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_343</name>
@@ -8875,7 +8884,7 @@
       0.5808976553811475
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_344</name>
@@ -8888,7 +8897,7 @@
       1.4268797148489587
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_345</name>
@@ -8901,7 +8910,7 @@
       2.6823217516511586
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_346</name>
@@ -8914,7 +8923,7 @@
       1.7710926689700037
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_347</name>
@@ -8927,7 +8936,7 @@
       0.7677667020532745
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_348</name>
@@ -8940,7 +8949,7 @@
       0.5345688850523908
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_349</name>
@@ -8953,7 +8962,7 @@
       0.6389479017516851
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_350</name>
@@ -8966,7 +8975,7 @@
       2.7210780090492133
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_351</name>
@@ -8979,7 +8988,7 @@
       0.9068578253640697
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_352</name>
@@ -8992,7 +9001,7 @@
       1.1475451651762738
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_353</name>
@@ -9005,7 +9014,7 @@
       2.27979212592816
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_354</name>
@@ -9018,7 +9027,7 @@
       0.28222245644043487
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_355</name>
@@ -9031,7 +9040,7 @@
       2.988010823848403
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_356</name>
@@ -9044,7 +9053,7 @@
       0.31188977748025576
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_357</name>
@@ -9057,7 +9066,7 @@
       2.3529607892455564
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_358</name>
@@ -9070,7 +9079,7 @@
       1.657321799693746
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_359</name>
@@ -9083,7 +9092,7 @@
       1.3631026843026457
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_360</name>
@@ -9096,7 +9105,7 @@
       1.89225142934318
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_361</name>
@@ -9109,7 +9118,7 @@
       0.23804945737008165
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_362</name>
@@ -9122,7 +9131,7 @@
       1.5680107275939343
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_363</name>
@@ -9135,7 +9144,7 @@
       2.0322178938224202
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_364</name>
@@ -9148,7 +9157,7 @@
       1.662243759618656
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_365</name>
@@ -9161,7 +9170,7 @@
       1.542502267891313
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_366</name>
@@ -9174,7 +9183,7 @@
       1.1026295552500356
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_367</name>
@@ -9187,7 +9196,7 @@
       0.1544863613595405
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_368</name>
@@ -9200,7 +9209,7 @@
       0.8658835295805508
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_369</name>
@@ -9213,7 +9222,7 @@
       1.2241326164039754
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_370</name>
@@ -9226,7 +9235,7 @@
       1.1211637887637076
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_371</name>
@@ -9239,7 +9248,7 @@
       2.2411400369605268
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_372</name>
@@ -9252,7 +9261,7 @@
       0.007809397728100893
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_373</name>
@@ -9265,7 +9274,7 @@
       0.8704920979710465
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_374</name>
@@ -9278,7 +9287,7 @@
       2.2704570427208615
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_375</name>
@@ -9291,7 +9300,7 @@
       2.3379813610798648
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_376</name>
@@ -9304,7 +9313,7 @@
       1.8115727359404368
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_377</name>
@@ -9317,7 +9326,7 @@
       0.8732089115990453
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_378</name>
@@ -9330,7 +9339,7 @@
       1.3280061364979734
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_379</name>
@@ -9343,7 +9352,7 @@
       2.520075858941844
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_380</name>
@@ -9356,7 +9365,7 @@
       1.634623552212497
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_381</name>
@@ -9369,7 +9378,7 @@
       2.1134879543275904
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_382</name>
@@ -9382,7 +9391,7 @@
       0.8309468194041815
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_383</name>
@@ -9395,7 +9404,7 @@
       2.895431547197361
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_384</name>
@@ -9408,7 +9417,7 @@
       1.4688881603452153
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_385</name>
@@ -9421,7 +9430,7 @@
       3.124801644833526
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_386</name>
@@ -9434,7 +9443,7 @@
       3.057314770129395
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_387</name>
@@ -9447,7 +9456,7 @@
       1.2121104821141568
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_388</name>
@@ -9460,7 +9469,7 @@
       1.1813689646579528
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_389</name>
@@ -9473,7 +9482,7 @@
       3.001108071922746
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_390</name>
@@ -9486,7 +9495,7 @@
       1.481480766952003
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_391</name>
@@ -9499,7 +9508,7 @@
       1.7764447324948989
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_392</name>
@@ -9512,7 +9521,7 @@
       2.6722322451395844
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_393</name>
@@ -9525,7 +9534,7 @@
       0.6033599845437332
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_394</name>
@@ -9538,7 +9547,7 @@
       2.6360135987482205
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_395</name>
@@ -9551,7 +9560,7 @@
       2.112132146981658
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_396</name>
@@ -9564,7 +9573,7 @@
       2.6649645681622247
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_397</name>
@@ -9577,7 +9586,7 @@
       0.59224987365429
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_398</name>
@@ -9590,7 +9599,7 @@
       0.9789112508670155
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_399</name>
@@ -9603,7 +9612,7 @@
       0.6098956725412535
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_400</name>
@@ -9616,7 +9625,7 @@
       1.5029463972378494
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>hatchback_401</name>
@@ -9681,7 +9690,7 @@
       -0.51
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>oak_tree_406</name>
@@ -9694,7 +9703,7 @@
       0.51
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>fire_hydrant_407</name>
@@ -9746,7 +9755,7 @@
       0.3820183236022169
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>house_1_411</name>
@@ -9784,7 +9793,7 @@
       0.55
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>pine_tree_414</name>
@@ -9797,7 +9806,7 @@
       1.82
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>oak_tree_415</name>
@@ -9810,7 +9819,7 @@
       1.7
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <uri>model://oak_tree</uri>
     </include>
     <include>
       <name>pine_tree_416</name>
@@ -9823,7 +9832,7 @@
       0.56
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>cardboard_box_417</name>
@@ -9924,7 +9933,7 @@
       0.5721115545533563
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_425</name>
@@ -9937,7 +9946,7 @@
       1.8365961772326629
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_426</name>
@@ -9950,7 +9959,7 @@
       2.8285511295803016
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_427</name>
@@ -9963,7 +9972,7 @@
       2.557655128443069
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_428</name>
@@ -9976,7 +9985,7 @@
       3.10309465025458
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_429</name>
@@ -9989,7 +9998,7 @@
       1.3283666439688193
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_430</name>
@@ -10002,7 +10011,7 @@
       2.477265257303552
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>fire_hydrant_431</name>
@@ -10054,7 +10063,7 @@
       2.2482886335139387
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_435</name>
@@ -10067,7 +10076,7 @@
       1.747839684491362
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_436</name>
@@ -10080,7 +10089,7 @@
       1.1752169951698102
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_437</name>
@@ -10093,7 +10102,7 @@
       2.311362734007509
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_438</name>
@@ -10106,7 +10115,7 @@
       2.1659215320345884
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_439</name>
@@ -10119,7 +10128,7 @@
       2.366095957070065
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_440</name>
@@ -10132,7 +10141,7 @@
       0.6475353849883264
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_441</name>
@@ -10145,7 +10154,7 @@
       2.4570129073976377
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_442</name>
@@ -10158,7 +10167,7 @@
       0.11566621334089873
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>pine_tree_443</name>
@@ -10171,7 +10180,7 @@
       1.3467366563441847
       </pose>
       <static>true</static>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <uri>model://pine_tree</uri>
     </include>
     <include>
       <name>collapsed_industrial_444</name>
