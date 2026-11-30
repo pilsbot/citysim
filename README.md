@@ -32,9 +32,9 @@ plugin to `IGN_GUI_PLUGIN_PATH` (and the `GZ_SIM_*`/`GZ_GUI_*` variables for
 Garden and later). The build generates city_terrain's meshes from its
 heightmap (needs `python3-pil`) and builds the worlds' systems and GUI plugin
 against Fortress (`libignition-gazebo6-dev`, `libignition-rendering6-dev`
-with its OGRE-Next, `libignition-gui6-dev`, Qt 5). With CMake 4,
-pass `--cmake-args -DCMAKE_POLICY_VERSION_MINIMUM=3.5` (Fortress's CMake
-config files declare an old minimum).
+with its OGRE-Next, `libignition-gui6-dev`, Qt 5). It also builds with CMake 4:
+the CMakeLists sets `CMAKE_POLICY_VERSION_MINIMUM` for Fortress's old jsoncpp
+config.
 
 **First launch:** the 54 external models (buildings, trees, cars, street
 furniture) are OpenRobotics models on [Gazebo Fuel](https://app.gazebosim.org/OpenRobotics),
