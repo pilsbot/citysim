@@ -10,6 +10,8 @@
 # weights; the hook puts the GUI plugin on the GUI's plugin path.
 # The moving cars (pilsbot/pilsbot_simulation#11): the WaypointMover system on
 # each of Classic's 8 car actors, with its trajectory.
+# Localisation (pilsbot/pilsbot_simulation#20): both worlds at the Bremen
+# origin, with the NavSat and IMU systems for the robot's GNSS and IMU.
 import math
 import os
 from pathlib import Path
@@ -43,6 +45,15 @@ BLOOM_GUI = 'CitysimBloom'
 OWN_GUI_PLUGINS = {BLOOM_GUI}
 
 
+# The sim worlds' site origin (pilsbot/pilsbot_vscode_ws#41): Bremen
+# Marktplatz, WGS84. The world frame is ENU there (x east, y north, heading
+# 0), as `map` of the robot's localisation.
+BREMEN_MARKTPLATZ = {'latitude_deg': 53.0758, 'longitude_deg': 8.8072, 'elevation': 0.0}
+# The Fortress systems that the robot's sensors need, by library name.
+NAVSAT = ('ignition-gazebo-navsat-system', 'ignition::gazebo::systems::NavSat')
+IMU = ('ignition-gazebo-imu-system', 'ignition::gazebo::systems::Imu')
+
+
 def hook_paths(variable):
     """The directories that the package's installed environment hook adds to a variable."""
     prefix = PKG.parent.parent
@@ -73,6 +84,25 @@ def test_physics_step_is_2ms(name):
     physics = world_of(name).findall('physics')
     assert len(physics) == 1
     assert float(physics[0].find('max_step_size').text) == pytest.approx(0.002)
+
+
+@pytest.mark.parametrize('name', WORLDS)
+def test_world_is_at_bremen_marktplatz_in_enu(name):
+    coordinates = world_of(name).findall('spherical_coordinates')
+    assert len(coordinates) == 1
+    values = {child.tag: child.text.strip() for child in coordinates[0]}
+    assert values.pop('surface_model') == 'EARTH_WGS84'
+    assert values.pop('world_frame_orientation') == 'ENU'
+    assert float(values.pop('heading_deg')) == 0
+    assert {k: float(v) for k, v in values.items()} == pytest.approx(BREMEN_MARKTPLATZ)
+
+
+@pytest.mark.parametrize('system', [NAVSAT, IMU], ids=lambda s: s[0])
+@pytest.mark.parametrize('name', WORLDS)
+def test_world_loads_the_robots_sensor_systems(name, system):
+    # Once each: the robot's xacro does not load them (they are world systems).
+    plugins = [(p.get('filename'), p.get('name')) for p in world_of(name).findall('plugin')]
+    assert plugins.count(system) == 1, plugins
 
 
 def test_full_city_sun_casts_no_shadows():
