@@ -62,12 +62,17 @@ PROBE_HEIGHT = 0.1
 STREET_LEVEL = 5.01
 
 # A broken world: SDF errors (sdformat), an include or a mesh that does not
-# resolve, a failed Fuel download, a crash, a system that does not load or
-# reports an error (TrafficLights: a stop light it cannot find).
+# resolve, a texture under model:// that does not, a failed Fuel download, a
+# crash, a system that does not load or reports an error (TrafficLights: a
+# stop light it cannot find).
 LOG_ERRORS = [
     r'Error Code \d+',
     r'Unable to find uri\[',
     r'Unable to find file with URI \[[^\]]*\.(dae|obj|stl)\]',
+    # A texture under model:// that no model path has: Fuel's bus, fire truck
+    # and hatchback borrow the SUV's and the hatchback's (models/suv,
+    # models/hatchback).
+    r'Unable to find file with URI \[[^\]]*model://[^\]]*\.(png|jpe?g)',
     r'\[Err\].*[Dd]ownload',
     r'\[Err\] \[MeshManager',
     r'[Ff]ailed to load (a )?(mesh|geometry)',
