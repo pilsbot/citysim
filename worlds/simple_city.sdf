@@ -9,6 +9,18 @@
     <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
       <render_engine>ogre2</render_engine>
     </plugin>
+    <!-- SPIKE pilsbot_simulation#19: GNSS and IMU sensors, and the world at
+         Bremen Marktplatz (ENU: x east, y north, heading 0). -->
+    <plugin filename="ignition-gazebo-navsat-system" name="ignition::gazebo::systems::NavSat" />
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu" />
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>53.0758</latitude_deg>
+      <longitude_deg>8.8072</longitude_deg>
+      <elevation>0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
     <!-- Stop lights on key presses (the GUI's KeyPublisher), as in Classic
          citysim. Values are ASCII as in Classic; the KeyPublisher's Qt key codes
          (upper case) match them too. -->
