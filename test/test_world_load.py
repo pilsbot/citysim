@@ -9,6 +9,10 @@
 # and no unresolved model or mesh. Texture lookups inside Fuel models (house
 # normal maps, car wheel textures) are known and tolerated.
 #
+# The box dropped at the robot's spawn point carries a NavSat and an IMU
+# sensor: the world's NavSat system puts it at the Bremen origin's latitude and
+# longitude plus its offset in ENU, and the IMU system measures gravity.
+#
 # Two render checks look at what the cameras see: the terrain is lit, and
 # every model of this package renders, textured rather than black (Fuel
 # models coloured by OGRE material scripts render black on ogre2).
@@ -33,7 +37,7 @@ import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 import pytest
-from test_world_config import hook_paths
+from test_world_config import BREMEN_MARKTPLATZ, enu_to_lat_lon, hook_paths
 
 
 def installed_share():
@@ -60,6 +64,11 @@ PROBE = 'citysim_test_probe'
 PROBE_POSE = '-35 -1.8 5.2 0 0 0'
 PROBE_HEIGHT = 0.1
 STREET_LEVEL = 5.01
+NAVSAT_TOPIC = 'citysim_test/navsat'
+IMU_TOPIC = 'citysim_test/imu'
+MIN_NAVSAT_FIXES = 3
+MIN_IMU_SAMPLES = 20
+GRAVITY = 9.8
 
 # A broken world: SDF errors (sdformat), an include or a mesh that does not
 # resolve, a texture under model:// that does not, a failed Fuel download, a
@@ -174,7 +183,7 @@ def camera_model(name, pose, fov, far, topic=CAMERA_TOPIC, size=CAMERA_SIZE, fmt
 
 
 def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
-    """A small dynamic box, as SDF."""
+    """A small dynamic box with a NavSat and an IMU sensor at its centre, as SDF."""
     return ET.fromstring(f'''
 <model name="{name}">
   <pose>{pose}</pose>
@@ -186,6 +195,16 @@ def probe_model(name=PROBE, pose=PROBE_POSE, height=PROBE_HEIGHT):
     <collision name="collision">
       <geometry><box><size>0.4 0.4 {height}</size></box></geometry>
     </collision>
+    <sensor name="navsat" type="navsat">
+      <topic>{NAVSAT_TOPIC}</topic>
+      <update_rate>5</update_rate>
+      <always_on>true</always_on>
+    </sensor>
+    <sensor name="imu" type="imu">
+      <topic>{IMU_TOPIC}</topic>
+      <update_rate>50</update_rate>
+      <always_on>true</always_on>
+    </sensor>
   </link>
 </model>''')
 
@@ -251,13 +270,14 @@ class Run:
     """One headless `ign gazebo` run, with subscribers on its stats and cameras."""
 
     def __init__(self, world_sdf, world_name, tmp, timeout, on_running=None,
-                 cameras=(CAMERA_TOPIC,), poses=False):
+                 cameras=(CAMERA_TOPIC,), poses=False, topics=()):
         self.env = run_env(world_name)
         self.tmp = Path(tmp)
         self.log_path = self.tmp / 'server.log'
         self.stats_path = self.tmp / 'stats.txt'
         self.images_paths = {t: self.tmp / f'images_{i}.txt' for i, t in enumerate(cameras)}
         self.poses_path = self.tmp / 'dynamic_poses.txt'
+        self.topic_paths = {t: self.tmp / f'topic_{i}.txt' for i, t in enumerate(topics)}
         self.models = None
         # Fortress renders a camera only while someone subscribes to it.
         subs = [self.start(['ign', 'topic', '-e', '-t', f'/world/{world_name}/stats'],
@@ -265,7 +285,9 @@ class Run:
             self.start(['ign', 'topic', '-e', '-t', f'/{t}'], path)
             for t, path in self.images_paths.items()] + [
             self.start(['ign', 'topic', '-e', '-t', f'/world/{world_name}/dynamic_pose/info'],
-                       self.poses_path) for _ in range(poses)]
+                       self.poses_path) for _ in range(poses)] + [
+            self.start(['ign', 'topic', '-e', '-t', f'/{t}'], path)
+            for t, path in self.topic_paths.items()]
         server = self.start(['ign', 'gazebo', '-s', '-r', '--headless-rendering', '-v', '3',
                              '--iterations', str(ITERATIONS), str(world_sdf)], self.log_path)
         deadline = time.monotonic() + timeout
@@ -314,6 +336,10 @@ class Run:
             self.poses_path.read_text(errors='replace'))
         return tuple(float(v or 0) for v in found[-1]) if found else None
 
+    def messages(self, topic):
+        """The messages on one of the run's other topics, as `ign topic -e` printed them."""
+        return self.topic_paths[topic].read_text(errors='replace')
+
     def log_errors(self):
         return [line for line in self.log.splitlines()
                 if any(re.search(p, line) for p in LOG_ERRORS)
@@ -347,6 +373,19 @@ def list_models(run):
 def expected_models(world):
     return {e.findtext('name').strip() for e in world.findall('include')} | \
         {e.get('name') for e in world.findall('model')}
+
+
+def parse_navsat(text):
+    """The (latitude, longitude, altitude) of each NavSat message in `ign topic -e` output."""
+    return [(float(lat), float(lon), float(alt or 0)) for lat, lon, alt in re.findall(
+        r'latitude_deg: (\S+)\s*longitude_deg: (\S+)\s*(?:altitude: (\S+))?', text)]
+
+
+def parse_imu_accelerations(text):
+    """The linear acceleration (x, y, z) of each IMU message in `ign topic -e` output."""
+    return [tuple(float(v or 0) for v in found) for found in re.findall(
+        r'linear_acceleration \{\s*(?:x: (\S+)\s*)?(?:y: (\S+)\s*)?(?:z: (\S+)\s*)?\}',
+        text)]
 
 
 def test_missing_fuel_models_include_those_of_cached_fuel_models(tmp_path, monkeypatch):
@@ -386,7 +425,7 @@ def test_world_loads_and_runs_with_a_camera(name, tmp_path):
     tree.write(world_sdf)
 
     run = Run(world_sdf, name, tmp_path, timeout=900 if missing else 400,
-              on_running=list_models, poses=True)
+              on_running=list_models, poses=True, topics=(NAVSAT_TOPIC, IMU_TOPIC))
     run.check_ran()
     assert run.log_errors() == []
     assert run.models, 'the model list was not taken while the sim ran'
@@ -398,6 +437,23 @@ def test_world_loads_and_runs_with_a_camera(name, tmp_path):
     assert position is not None, f'no pose of {PROBE} on dynamic_pose/info'
     assert position[2] - PROBE_HEIGHT / 2 == pytest.approx(STREET_LEVEL, abs=0.01), \
         f'{PROBE} came to rest at {position} on the street at the spawn point'
+
+    # The world is at the Bremen origin, in ENU: the probe's fix is the
+    # origin's latitude and longitude plus its position east and north.
+    fixes = parse_navsat(run.messages(NAVSAT_TOPIC))
+    assert len(fixes) >= MIN_NAVSAT_FIXES, f'{len(fixes)} NavSat fixes\n{run.tail()}'
+    lat, lon, altitude = fixes[-1]
+    expected_lat, expected_lon = enu_to_lat_lon(position[0], position[1])
+    # 5e-8 degrees: about 6 mm north, 3 mm east (measured: 1e-9 degrees, a
+    # tenth of a millimetre, in both worlds).
+    assert (lat, lon) == pytest.approx((expected_lat, expected_lon), abs=5e-8), \
+        f'fix {lat, lon} for the probe at {position}'
+    assert altitude == pytest.approx(BREMEN_MARKTPLATZ['elevation'] + position[2], abs=0.01)
+    # The IMU system runs: the probe at rest measures gravity, upwards.
+    accelerations = parse_imu_accelerations(run.messages(IMU_TOPIC))
+    assert len(accelerations) >= MIN_IMU_SAMPLES, \
+        f'{len(accelerations)} IMU samples\n{run.tail()}'
+    assert accelerations[-1] == pytest.approx((0, 0, GRAVITY), abs=0.1)
 
 
 def test_terrain_renders_lit(tmp_path):
