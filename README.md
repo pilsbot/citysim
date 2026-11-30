@@ -20,6 +20,18 @@ after the spike in
 Both step physics at 2 ms, as Classic citysim did. Street level is z = 5.01;
 a point on a road: x −35, y −1.8 (road_x_3, right lane).
 
+**Location:** both worlds are at Bremen Marktplatz, the sim's site origin
+([pilsbot_simulation#20](https://github.com/pilsbot/pilsbot_simulation/issues/20)):
+`<spherical_coordinates>` WGS84, latitude 53.0758, longitude 8.8072,
+elevation 0, world frame ENU with heading 0, so x points east and y north,
+as the robot's `map`. They load Fortress's NavSat and IMU systems, which the
+robot's `navsat` and `imu` sensors need; the sensors themselves are in the
+robot's description. A NavSat sensor reports the origin's latitude and
+longitude plus its world position east and north (local tangent plane); its
+altitude is the elevation plus z (street level: 5.01 m). The two systems cost
+the block world with the robot's cameras about 2 % of its real-time factor
+(0.198 to 0.194, measured in the spike pilsbot_simulation#19).
+
 ## Build and run
 
     colcon build --packages-up-to citysim
@@ -210,12 +222,15 @@ names first; the wheels of a few cars stay untextured.
 - `test_world_config`: the worlds' SDF without Gazebo (physics step, shadows,
   GUI, nothing of Classic left, every URI from Fuel or this package, static
   scenery, actors, Classic's traffic light keys, Bloom with Classic's weights
-  for the sensors and the GUI, the moving cars' Classic trajectories) and the
-  environment hook's system and GUI plugin paths.
+  for the sensors and the GUI, the moving cars' Classic trajectories, the
+  Bremen origin in ENU, the NavSat and IMU systems) and the environment hook's
+  system and GUI plugin paths.
 - `test_world_load` (label `gazebo`, a few minutes): each world runs headless
   with a camera sensor; the test checks that sim time advances, the camera
   publishes, every model is in the running world, a box dropped at the
-  robot's spawn point rests on the street (5.01 m), and the log has no SDF
+  robot's spawn point rests on the street (5.01 m), a NavSat sensor on the
+  box reports the Bremen origin plus the box's offset east and north (within
+  1e-7°, about a centimetre) and its IMU measures gravity, and the log has no SDF
   error or unresolved model or mesh. Fortress exits 0 on SDF errors, and some
   failures only show once a camera renders, so the exit code is not enough.
   Two render checks: the terrain is lit, and every model of this package
