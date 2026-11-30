@@ -350,7 +350,7 @@ class Run:
         return tuple(float(v or 0) for v in found[-1]) if found else None
 
     def messages(self, topic):
-        """The text of the messages on one of the run's other topics, as `ign topic -e` prints them."""
+        """The messages on one of the run's other topics, as `ign topic -e` printed them."""
         return self.topic_paths[topic].read_text(errors='replace')
 
     def log_errors(self):
